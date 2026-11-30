@@ -14,8 +14,8 @@ function memoryStorage() {
 }
 const classSettings = () => ({
   remember: true,
-  prefs: { numberCount: 4, party: 'large', policy: 'balanced', genderColor: true, rosterOn: true },
-  state: { blocked: [[1, 2]], together: [[1, 3]], forced: [1], auto: true },
+  prefs: { numberCount: 4, party: 'large', policy: 'balanced', genderColor: true, rosterOn: true, avoidHistory: true },
+  state: { blocked: [[1, 2]], together: [[1, 3]], forced: [1], auto: true, teamHistory: {rounds:2,pairs:{'1:3':2,'2:4':1}} },
   roster: { names: ['あおい', 'ひなた', 'ゆう', 'そら'], gender: ['boy', 'girl', 'boy', 'girl'] }
 });
 

@@ -62,6 +62,12 @@
 <p id="policy-note" class="hint"></p>
 <label class="check gender-color-setting"><input id="gender-color" type="checkbox"> 男女色表示（<span class="legend-boy">男子は青</span>、<span class="legend-girl">女子は赤</span>）</label>
 </div>
+<div class="section">
+<label class="check"><input id="avoid-history" type="checkbox" aria-describedby="history-help"> これまで同じチームになった人をできるだけ避ける</label>
+<p id="history-help" class="hint">「一緒」「別々」などの指定条件を優先します。人数や条件によっては、同じ人が入ることもあります。</p>
+<div id="history-tools" class="condition-tools" hidden><p id="history-count">履歴：0回</p><button id="clear-history" type="button" class="quiet">履歴をリセット</button></div>
+<p class="hint">チーム分けができるたびに記録します。「次回も使う」がオンなら履歴も保存します。名簿の名前を変更すると履歴をリセットします。</p>
+</div>
 <details class="section" id="roster-section">
 <summary>名簿作成 <small id="roster-count"></small></summary>
 <p class="hint">40番まで登録できます。名前は１人５文字まで。空欄は出席番号で表示します。男女は必要なときだけ選んでください。</p>

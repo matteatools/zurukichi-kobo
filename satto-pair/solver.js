@@ -57,14 +57,26 @@ function groupNumbers(numbers,mode,blocked,opts={}){
   const compatible=units.map(a=>units.map(b=>a!==b&&
     !a.members.some(x=>b.members.some(y=>forbidden.has(pairKey(x,y))))));
   const ok=(a,b)=>compatible[a][b];
-  const prev=new Set((opts.previous??[]).flatMap(g=>g.members.flatMap((a,i)=>g.members.slice(i+1).map(b=>pairKey(a,b)))));
+  const history=opts.pairHistory??Object.fromEntries((opts.previous??[])
+    .flatMap(g=>g.members.flatMap((a,i)=>g.members.slice(i+1).map(b=>[pairKey(a,b),1]))));
+  const meetings=(a,b)=>{
+    const n=history[pairKey(a,b)];
+    return Number.isSafeInteger(n)&&n>0?Math.min(n,1000000):0;
+  };
+  const maxMeetings=Math.max(0,...people.flatMap((a,i)=>people.slice(i+1).map(b=>meetings(a,b))));
+  // First minimize the number of familiar pairs, then how often they met.
+  const familiarWeight=maxMeetings*people.length*(people.length-1)/2+1;
+  const costs=units.map(a=>units.map(b=>a===b?0:a.members.reduce((sum,x)=>sum+
+    b.members.reduce((n,y)=>{const count=meetings(x,y);return n+(count?familiarWeight+count:0);},0),0)));
+  const groupCost=group=>group.reduce((sum,a,i)=>sum+group.slice(i+1).reduce((n,b)=>n+costs[a][b],0),0);
+  const resultCost=groups=>groups.reduce((sum,group)=>sum+groupCost(group),0);
   let effort=0, timed=false;
   const dead=new Set();
   function stop(){return timed ||= (++effort>budget || Date.now()>deadline);}
-  function solve(left,available){
+  function solve(left,available,limit=Infinity){
     if(!left.length) return [];
     if(stop()) return null;
-    const key=available.join(',')+'|'+left.join(',');
+    const key=available.join(',')+'|'+left.join(',')+'|'+limit;
     if(dead.has(key)) return null;
     const leftForced=left.reduce((n,id)=>n+units[id].leaders,0);
     const leftBoys=balance?left.reduce((n,id)=>n+units[id].boys,0):0;
@@ -82,9 +94,7 @@ function groupNumbers(numbers,mode,blocked,opts={}){
         pivot=a;partners=neighbors;capacity=room;
       }
     }
-    const repeated=id=>units[pivot].members.reduce((n,a)=>n+units[id].members.filter(b=>prev.has(pairKey(a,b))).length,0);
-    partners.sort((a,b)=>repeated(a)-repeated(b));
-    function* choices(g,rest,need,quota=null,boys=0,leaders=0,leaderTarget=null){
+    function* choices(g,rest,need,quota=null,boys=0,leaders=0,leaderTarget=null,cost=0){
       if(stop()) return;
       const room=rest.reduce((n,id)=>n+units[id].size,0);
       if(room<need)return;
@@ -98,10 +108,13 @@ function groupNumbers(numbers,mode,blocked,opts={}){
         if(boys>quota[1]||boys+Math.min(need,possible)<quota[0]||boys+Math.max(0,need-(room-possible))>quota[1])return;
       }
       if(!need){yield g;return;}
-      for(let i=0;i<rest.length&&!timed;i++){
-        const n=rest[i];
+      const added=id=>g.reduce((sum,a)=>sum+costs[a][id],0);
+      const ordered=maxMeetings?rest.slice().sort((a,b)=>added(a)-added(b)):rest;
+      for(let i=0;i<ordered.length&&!timed;i++){
+        const n=ordered[i],nextCost=cost+added(n);
         if(units[n].size>need)continue;
-        yield* choices([...g,n],rest.slice(i+1).filter(m=>ok(m,n)),need-units[n].size,quota,boys+units[n].boys,leaders+units[n].leaders,leaderTarget);
+        if(nextCost>limit)continue;
+        yield* choices([...g,n],ordered.slice(i+1).filter(m=>ok(m,n)),need-units[n].size,quota,boys+units[n].boys,leaders+units[n].leaders,leaderTarget,nextCost);
       }
     }
     for(const k of new Set(available)){
@@ -120,8 +133,8 @@ function groupNumbers(numbers,mode,blocked,opts={}){
         .sort((a,b)=>Math.abs(a-average)-Math.abs(b-average)||b-a):[null];
       for(const target of targets){
         for(const group of choices([pivot],partners,k-units[pivot].size,quota,units[pivot].boys,units[pivot].leaders,target)){
-          const result=solve(left.filter(n=>!group.includes(n)),remaining);
-          if(result) return [group.flatMap(id=>units[id].members),...result];
+          const result=solve(left.filter(n=>!group.includes(n)),remaining,limit-groupCost(group));
+          if(result) return [group,...result];
           if(timed) return null;
         }
         if(timed) return null;
@@ -131,12 +144,24 @@ function groupNumbers(numbers,mode,blocked,opts={}){
     dead.add(key);
     return null;
   }
-  const result=solve(units.map((_,id)=>id),sizes);
+  const all=units.map((_,id)=>id);
+  let result=solve(all,sizes);
   if(!result) return {status:timed?'search-limit':'impossible'};
-  return {status:'ok',groups:shuffled(result,random).map(group=>({
-    members:group.slice().sort((a,b)=>a-b),
-    leader:group.find(n=>forced.has(n))??(opts.autoLeader?group[Math.floor(random()*group.length)]:null)
-  }))};
+  // Keep a valid fallback before seeking better histories within the same budget.
+  // Pairs inside a required-together unit cannot change, so omit their constant cost.
+  if(maxMeetings&&resultCost(result)>0){
+    const fresh=solve(all,sizes,0);
+    if(fresh)result=fresh;
+    for(let attempt=0;!timed&&resultCost(result)>0&&attempt<16;attempt++){
+      const better=solve(all,sizes,resultCost(result)-1);
+      if(!better)break;
+      result=better;
+    }
+  }
+  return {status:'ok',groups:shuffled(result,random).map(group=>{
+    const members=group.flatMap(id=>units[id].members).sort((a,b)=>a-b);
+    return {members,leader:members.find(n=>forced.has(n))??(opts.autoLeader?members[Math.floor(random()*members.length)]:null)};
+  })};
 }
 function groupRoster(people,mode,blocked,opts={},policy='random',gender=[]){
   if(people.length<2||policy==='random')return groupNumbers(people,mode,blocked,opts);

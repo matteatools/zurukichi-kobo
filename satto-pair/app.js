@@ -12,7 +12,8 @@ let party=partyLevel(displaySettings.party);
 let policy=['balanced','separate'].includes(displaySettings.policy)?displaySettings.policy:'random';
 let genderColor=displaySettings.genderColor===true;
 let rosterOn=displaySettings.rosterOn===true;
-let mode=2, busy=false, previous=[], projection=[], projectionColors=[], projectionBadges=[], latestResult=null, pickerNames=null;
+let avoidHistory=displaySettings.avoidHistory===true,teamHistory=readTeamHistory(s.teamHistory);
+let mode=2, busy=false, projection=[], projectionColors=[], projectionBadges=[], latestResult=null, pickerNames=null;
 const count=()=>numberCount;
 const teacherLabel=n=>names[n-1]||String(n), label=n=>rosterOn?teacherLabel(n):String(n);
 const pickerLabel=n=>(pickerNames??names)[n-1]||String(n);
@@ -33,12 +34,12 @@ const roster=()=>Array.from({length:count()},(_,i)=>i+1);
 const present=()=>roster().filter(n=>!absent.has(n));
 const teacherDetails=createTeacherDetails(()=>({
   busy,people:roster(),present:present(),leaders:[...forced].sort((a,b)=>a-b),
-  together,blocked,label:teacherLabel,policy,result:latestResult
+  together,blocked,label:teacherLabel,policy,result:latestResult,avoidHistory,historyRounds:teamHistory.rounds
 }),openSettings);
 function persist(){
   const ok=SattoStorage.save({remember,
-    prefs:{numberCount,party,policy,genderColor,rosterOn},
-    state:{blocked,together,forced:[...forced],auto:false},
+    prefs:{numberCount,party,policy,genderColor,rosterOn,avoidHistory},
+    state:{blocked,together,forced:[...forced],auto:false,teamHistory},
     roster:{names:names.slice(0,ROSTER_SIZE),gender:gender.slice(0,ROSTER_SIZE)}
   });
   const message=ok?'':remember?'このブラウザーでは保存できません。今回はこのまま使えます。':'保存データを消せませんでした。共有端末ではブラウザーの保存データも確認してください。';
@@ -53,7 +54,7 @@ function showResult(show){
 }
 function changed(){
   teacherDetails.reset();latestResult=null;
-  persist();summary();previous=[];projection=[];showResult(false);
+  persist();summary();projection=[];showResult(false);
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.remove('chosen'));
 }
 function button(n,set,kind){
@@ -126,6 +127,8 @@ function summary(){
   const leaderCount=[...forced].filter(validId).length;
   $('leader-count').textContent=leaderCount?leaderCount+'人':'';
   $('clear-abs').disabled=!absent.size;
+  $('history-count').textContent='履歴：'+teamHistory.rounds+'回';
+  $('history-tools').hidden=!teamHistory.rounds;
 }
 function drawRosterTable(){
   pickerNames=null;
@@ -162,8 +165,10 @@ function applyNames(report=false){
     $('roster-section').open=true;$('roster-note').textContent=(next.row+1)+'番：'+next.error;fields[next.row].focus();return false;
   }
   pickerNames=null;
-  const needed=next.names.some((name,i)=>name!==(names[i]||'')||next.gender[i]!==(gender[i]||''));
+  const namesChanged=next.names.some((name,i)=>name!==(names[i]||''));
+  const needed=namesChanged||next.gender.some((value,i)=>value!==(gender[i]||''));
   if(needed){
+    if(namesChanged)teamHistory=readTeamHistory(null);
     names=[...next.names,...names.slice(ROSTER_SIZE)];gender=[...next.gender,...gender.slice(ROSTER_SIZE)];
     setupRoster();ruleList();changed();
   }
@@ -240,6 +245,9 @@ $('remember').onchange=()=>{
   remember=$('remember').checked;
   persist();
 };
+$('avoid-history').checked=avoidHistory;
+$('avoid-history').onchange=()=>{avoidHistory=$('avoid-history').checked;changed();};
+$('clear-history').onclick=()=>{teamHistory=readTeamHistory(null);changed();$('avoid-history').focus();};
 $('use-roster').checked=rosterOn;
 $('use-roster').onchange=()=>{
   rosterOn=$('use-roster').checked;
@@ -278,7 +286,6 @@ function make(next){
   if(busy||!applyNumberCount())return;
   teacherDetails.reset();latestResult=null;
   const first=$('results').hidden;
-  if(next!==mode)previous=[];
   mode=next;busy=true;
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('chosen',+b.dataset.mode===mode));
   showResult(true);board.replaceChildren();if(first)$('result-heading').focus();
@@ -286,10 +293,11 @@ function make(next){
   $('project').hidden=true;$('retry').hidden=true;$('failure-details').hidden=true;
   $('open-details').disabled=true;$('status').textContent='チーム分け中…';projection=[];
   setTimeout(()=>{
-    const result=groupRoster(present(),mode,blocked,{leaders:[...forced],previous,together},policy,gender);
+    const result=groupRoster(present(),mode,blocked,{leaders:[...forced],pairHistory:avoidHistory?teamHistory.pairs:{},together},policy,gender);
     latestResult=result;
     if(result.status==='ok'){
-      previous=result.groups;projection=namedBoard(result.groups,label);
+      teamHistory=rememberTeams(teamHistory,result.groups);persist();summary();
+      projection=namedBoard(result.groups,label);
       projectionBadges=present().map(n=>[label(n),n]);
       projectionColors=genderColor?present().filter(n=>['boy','girl'].includes(gender[n-1])).map(n=>[label(n),gender[n-1]]):[];
       showBoard(board,projection,{numbers:!showNames(),party,genderColors:projectionColors,badgeNumbers:projectionBadges});fit();

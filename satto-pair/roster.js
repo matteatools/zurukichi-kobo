@@ -37,4 +37,24 @@ function validBoard(data){
   const all=data.flatMap(g=>g.members);
   return all.length<=50&&new Set(all).size===all.length;
 }
-if(typeof module!=='undefined') module.exports={readRows,parseNames,rekeyRoster,namedBoard,validBoard};
+function readTeamHistory(value){
+  const rounds=Number.isSafeInteger(value?.rounds)&&value.rounds>0?Math.min(value.rounds,1000000):0;
+  const pairs={};
+  if(rounds&&value.pairs&&typeof value.pairs==='object'&&!Array.isArray(value.pairs)){
+    for(const [key,count] of Object.entries(value.pairs)){
+      if(!/^\d{1,2}:\d{1,2}$/.test(key))continue;
+      const [a,b]=key.split(':').map(Number);
+      if(a>=1&&b<=50&&a<b&&key===a+':'+b&&Number.isSafeInteger(count)&&count>0&&count<=rounds)pairs[key]=count;
+    }
+  }
+  return {rounds,pairs};
+}
+function rememberTeams(history,groups){
+  const pairs={...history.pairs};
+  for(const {members} of groups)for(const [i,a] of members.entries())for(const b of members.slice(i+1)){
+    const key=a<b?a+':'+b:b+':'+a;
+    pairs[key]=Math.min((pairs[key]||0)+1,1000000);
+  }
+  return {rounds:Math.min(history.rounds+1,1000000),pairs};
+}
+if(typeof module!=='undefined') module.exports={readRows,parseNames,rekeyRoster,namedBoard,validBoard,readTeamHistory,rememberTeams};
