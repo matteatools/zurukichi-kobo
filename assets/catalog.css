@@ -5,3 +5,5 @@
 @media(max-width:650px){.catalog-hero h1{font-size:26px}}
 @media(max-width:350px){.catalog-hero h1{font-size:23px}}
 .print-hero h1 span{display:inline-block}.print-hero h1 span+span{margin-left:.2em}@media(max-width:650px){.print-hero h1 span{display:block}.print-hero h1 span+span{margin-left:0}}
+
+.team-art{background:#edf7f5}.team-art img{width:128px;height:108px;object-fit:contain}

@@ -1,0 +1,170 @@
+/* Child-facing screens. Keep the teacher's settings dialog quiet and familiar. */
+body{min-height:100dvh;background:#f0f7fc;background-image:radial-gradient(#ccdfec .9px,transparent .9px);background-size:22px 22px}
+.home,.projector{--ink:#253d53;--green:#206e71;--paper:#fff;--pale:#e9f6f3;--line:#c5dbe5;--ochre:#95621c;color:var(--ink)}
+.home{max-width:1160px;padding-block:28px 34px}
+.home .pick{position:relative;padding:28px clamp(16px,3vw,38px) 18px;border:2px solid #d2e3ed;border-radius:30px;box-shadow:0 7px 0 #dcebf3}
+.brand{display:flex;justify-content:center;align-items:center;gap:12px}
+.brand-mark{display:block;width:116px;height:auto;flex:none}
+.brand-type{text-align:left}
+.brand-maker{display:block;font-size:.875rem;letter-spacing:.14em;font-weight:800;color:#527080;margin-bottom:1px}
+.brand-name{font-size:clamp(2.2rem,5vw,3.15rem);font-weight:950;letter-spacing:.025em;line-height:1.2;white-space:nowrap}
+.brand-name span{color:#247c79}
+.brand-tagline{font-size:1rem;letter-spacing:.08em;font-weight:700;color:#557381;margin:5px 0 24px}
+.home .attendance-picker{width:fit-content;min-width:min(100%,520px);padding:15px 22px 13px;margin:0 auto 26px;background:#f1f8fb;border:1px solid #dbeaf0;border-radius:18px}
+.home .attendance-tools{gap:22px;align-items:center}
+.home .number-setting{gap:8px;flex-wrap:nowrap}
+.home .number-setting label{font-size:1rem;text-align:left;margin-right:5px}
+.number-setting label small{display:block;font-size:.875rem;font-weight:500;color:#526d7b;line-height:1.35}
+.home .counter{gap:5px}
+.home .counter button{border:1px solid #bed6df;background:#fff;border-radius:10px;color:#356477}
+.home .counter button:hover:not(:disabled){background:#dceff4}
+.home .counter input{border:1px solid #bed6df;background:#fff;border-radius:10px;color:var(--ink)}
+.home .attendance-side{gap:4px;justify-items:center}
+.home .roster-toggle{font-size:.875rem}
+.home .absence-trigger{background:white;border-color:#bed6df}
+.attendance-summary{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:6px 15px;margin:12px 0 0;font-size:.875rem;color:#526d7b}
+.attendance-summary strong{color:#20666a;font-size:1rem;font-weight:900}
+.home h1{font-size:clamp(2rem,5.5vw,3.5rem);letter-spacing:.025em}
+.home h1 span{color:var(--ink)}
+.home h1 span{display:inline-block}
+.home .mode{gap:12px;margin:23px auto 19px;max-width:900px;padding-bottom:5px}
+.home .mode button{--tile:#bde9db;--edge:#76aa99;flex:0 0 calc((100% - 72px)/7);max-width:112px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px solid var(--edge);border-radius:19px;box-shadow:0 5px 0 var(--edge);color:#253d53}
+.home .mode button:nth-child(2){--tile:#ffdf92;--edge:#c09b51}
+.home .mode button:nth-child(3){--tile:#c7e4fa;--edge:#83a8c6}
+.home .mode button:nth-child(4){--tile:#f6d1d3;--edge:#be9197}
+.home .mode button:nth-child(5){--tile:#d8d2f5;--edge:#a096c3}
+.home .mode button:nth-child(6){--tile:#cfe9ae;--edge:#96b078}
+.home .mode button:nth-child(7){--tile:#ffdab6;--edge:#c4a07b}
+.home .mode b{font-size:clamp(2.5rem,4.6vw,3.5rem);font-weight:900;line-height:1}
+.home .mode span{font-size:1rem;font-weight:800}
+.home .mode button:active,.home .mode button.chosen{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.remainder-note{font-size:.875rem;color:#526d7b;line-height:1.6}
+.remainder-note span{display:inline-block}
+.customize-area{margin-top:23px;padding-top:10px;border-top:1px solid #e3edf2}
+.home .customize{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;max-width:100%;font-size:.875rem;color:#526875;text-decoration:none;border-radius:10px}
+.home .customize-label{text-decoration:underline;text-underline-offset:4px}
+.home .customize span{margin:0}
+.settings-summary{background:#e5f3ee;border:1px solid #bdd9cd;color:#255f51;font-size:.875rem;line-height:1.5;padding:3px 9px;border-radius:8px;text-align:left;overflow-wrap:anywhere}
+.save-note{color:#8d4231;font-size:.875rem;margin-top:8px}
+.save-note:empty{display:none}
+.home .count-note{font-size:.875rem;color:#8d4231}
+.home .results{border:2px solid #d2e3ed;border-radius:22px;overflow:hidden}
+.result-title{display:flex;align-items:center;gap:9px}
+.result-title img{display:block;width:50px;height:auto;flex:none}
+.home .resultbar,.projector .resultbar{border-bottom:1px solid #dce9ef;background:#fff}
+.home .resultbar h2{font-size:1.5rem;font-weight:900;letter-spacing:.03em}
+.home .result-actions button,.projector button{border-color:#bed3de;background:white;border-radius:9px;font-size:.875rem;min-height:40px}
+.home .result-actions #project,.home .result-actions #stop-projection{background:#236e72;border-color:#236e72;color:#fff}
+.home .result-actions #project:hover,.home .result-actions #stop-projection:hover{background:#1c585c}
+.home #status,.projector #status{color:#526d7b;font-size:.875rem}
+.home .groups,.projector .groups{gap:10px}
+.home .groups .group,.projector .groups .group{--accent:#95caba;--fill:#f4faf7;--strong:#245b50;border:1px solid var(--accent);border-top:5px solid var(--accent);background:var(--fill);border-radius:14px}
+.home .groups .group:nth-child(4n+2),.projector .groups .group:nth-child(4n+2){--accent:#e1c176;--fill:#fffbf0;--strong:#72551d}
+.home .groups .group:nth-child(4n+3),.projector .groups .group:nth-child(4n+3){--accent:#98bddd;--fill:#f3f8fd;--strong:#355c7e}
+.home .groups .group:nth-child(4n),.projector .groups .group:nth-child(4n){--accent:#c4afd8;--fill:#faf6fd;--strong:#654d7e}
+.home .group p,.projector .group p{font-size:1.25rem;font-weight:900}
+.home .team-label,.projector .team-label{display:flex;align-items:baseline;gap:.25em;white-space:nowrap}
+.team-label>span{font-size:.66em;font-weight:800}
+.team-label>b{font-size:inherit;font-weight:900}
+.home .has-error .result-status{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;margin:16px;padding:12px 16px;border:1px solid #d9aea2;border-radius:12px;background:#fff3ee}
+.home .has-error #status{margin:0;color:#803e2c;font-size:1rem;font-weight:800;line-height:1.7}
+#failure-details{border:0;background:transparent;color:#803e2c;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+/* Keep each child's badge stable, with softer patterns behind clear dark text. */
+.home .member[data-hue],.projector .member[data-hue],.vortex-chip[data-hue]{--texture:#253d5314}
+.home .groups .member[data-hue],.projector .groups .member[data-hue]{border-radius:8px;box-shadow:inset 0 0 0 1px #253d5326;color:#21364a}
+.home .groups .member b,.projector .groups .member b{text-shadow:0 0 3px #fff}
+.home .member small,.projector .member small{color:#6b4816}
+.presenting .resultbar h2{font-size:clamp(1.5rem,2.5vw,2.15rem)}
+.projector{background:#f0f7fc}
+.projector .resultbar .result-title{align-items:center}
+.projector .result-title .kicker{font-size:.875rem}
+.projector .result-title h1{font-size:clamp(1.6rem,3vw,2.15rem)}
+#apply-names{background:var(--green);border-color:var(--green);color:#fff}
+#apply-names:hover{background:var(--ink)}
+.condition-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:5px 5px 8px;margin:8px -5px 4px}
+.condition-picks button{font-size:.9375rem;min-height:42px;padding-inline:5px}
+.condition-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.875rem}
+.condition-tools button{font-size:.9375rem}
+@media(min-width:760px) and (min-height:420px) and (orientation:landscape){
+  .show-result .home{padding:10px clamp(10px,2vw,25px)}
+  .home .resultbar{padding:5px 12px}
+  .home .groups,.projector .groups{gap:8px}
+  .home .group,.projector .group{--group-heading:30px}
+  .home .group p,.projector .group p{height:var(--group-heading);line-height:var(--group-heading);font-size:1.35rem}
+  .home .members,.projector .members{height:calc(100% - var(--group-heading))}
+  .presenting .group,.projector .group{--group-heading:clamp(32px,2.75vw,40px)}
+  .presenting .group p,.projector .group p{font-size:clamp(1.42rem,2.42vw,2.12rem)}
+}
+@media(max-width:759px){
+  .home{padding:15px 14px 26px}
+  .home .pick{padding:22px 16px 13px;border-radius:24px}
+  .brand-mark{width:94px}
+  .brand-tagline{margin-bottom:20px}
+  .home .attendance-picker{padding:12px 13px;margin-bottom:22px}
+  .home .attendance-tools{gap:10px 18px}
+  .home .mode{max-width:520px;gap:10px;margin-top:20px}
+  .home .mode button{flex-basis:calc((100% - 30px)/4);max-width:112px;min-height:89px;border-radius:15px}
+  .home .mode b{font-size:2.6rem}
+  .home .groups{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+  .home .member{padding:5px 9px}
+  .home .resultbar{padding:9px 12px}
+}
+@media(max-width:420px){
+  .brand{gap:6px}.brand-mark{width:66px}.brand-name{font-size:1.75rem}
+  .brand-maker{font-size:.875rem;letter-spacing:.08em}
+  .brand-tagline{font-size:.875rem;letter-spacing:.03em}
+  .home .number-setting label{font-size:.9375rem;flex-basis:100%;text-align:center;margin-right:0}
+  .home .number-setting{gap:5px;flex-wrap:wrap}
+  .home .counter input{width:2.8rem}
+  .home .attendance-side{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+  .home h1{font-size:2rem}
+  .home .mode{gap:9px}.home .mode button{flex-basis:calc((100% - 27px)/4);min-height:82px}
+  .home .mode b{font-size:2.3rem}.home .mode span{font-size:.875rem}
+  .remainder-note{max-width:19em;margin-inline:auto}
+  .home .result-actions{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home .mode button:hover,.home .mode button:active{transform:none}
+}
+
+/* Teacher-only information is built only after the confirmation dialog. */
+.home{padding-bottom:70px}
+.corner-details{position:fixed;right:12px;bottom:10px;z-index:3;min-height:44px;min-width:62px;background:#f8fbfd;color:#526574;border:1px solid #bdcbd4;font-size:.875rem;border-radius:10px;box-shadow:0 2px 8px #2442580d}
+.corner-details:hover{background:#e8f0f5}
+#details-confirm{width:min(94%,430px)}
+#details-confirm h2{font-size:1.2rem;margin:6px 0 12px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.confirm-actions button{min-width:80px;min-height:44px}
+#details-yes{background:var(--green);color:white;border-color:var(--green)}
+#teacher-details{width:min(94%,900px);background:#f8fafc;border-color:#b5c5d1}
+#teacher-details .setting-head{background:#edf3f8;border-color:#c7d4de}
+#teacher-details .section{padding:18px}
+#teacher-details h3{font-size:1rem;margin:22px 0 10px}
+#teacher-details h4{font-size:.9375rem;margin:0;padding:9px 12px;background:#edf3f8;color:#354f64}
+#teacher-details p{overflow-wrap:anywhere}
+.details-method{font-size:.875rem;color:#4b6275}
+.private-legend,.private-tags,.private-people{display:flex;flex-wrap:wrap;gap:5px}
+.private-legend{margin-top:12px}
+.private-tag{display:inline-block;border:1px solid;border-radius:6px;padding:3px 7px;font-size:.75rem;font-weight:800;line-height:1.5;white-space:nowrap;align-self:flex-start}
+.private-tag.center{color:#654090;background:#f1e9fc;border-color:#c8b1e3}
+.private-tag.together{color:#126657;background:#e4f5ee;border-color:#8ecbb8}
+.private-tag.apart{color:#7c4c13;background:#fff1d9;border-color:#dbb471}
+.private-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+.private-team{min-width:0;border:1px solid #cad6de;border-radius:10px;background:white;overflow:hidden}
+.private-member{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:9px 12px}
+.private-member+.private-member{border-top:1px solid #e5ecf1}
+.private-person{font-size:.875rem;font-weight:700;overflow-wrap:anywhere}
+.private-person.inactive{color:#677481;font-weight:400}
+.private-tags:empty{display:none}
+.private-rules{border:1px solid #cad6de;border-radius:10px;background:white;padding:4px 12px}
+.private-rule{display:grid;grid-template-columns:65px minmax(0,1fr);gap:10px;padding:10px 0}
+.private-rule+.private-rule{border-top:1px solid #e5ecf1}
+.private-people .private-person{padding:2px 7px;background:#f0f4f7;border-radius:5px}
+.private-people .hint{margin:0}
+.private-reason{border:1px solid #e1be94;border-radius:10px;padding:14px;background:#fff6e8;color:#754414}
+#teacher-details .private-reason h3{margin:0 0 8px}
+.private-reason p{font-size:.9375rem;line-height:1.8}
+.details-footer{padding:0 18px 18px;text-align:right}
+@media(min-width:760px) and (min-height:420px) and (orientation:landscape){
+  .show-result .home{padding-bottom:64px}
+}

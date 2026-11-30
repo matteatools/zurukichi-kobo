@@ -1,0 +1,185 @@
+'use strict';
+const pairKey=(a,b)=>a<b?a+':'+b:b+':'+a;
+function targetSizes(n,k){
+  if(n<2) return [];
+  const groups=Array(Math.floor(n/k)).fill(k), extra=n%k;
+  if(extra>1) groups.push(extra);
+  if(extra===1){
+    groups.pop();
+    if(k===2) groups.push(3);
+    else groups.push(Math.ceil((k+1)/2),Math.floor((k+1)/2));
+  }
+  return groups;
+}
+function shuffled(items,random){
+  const r=[...items];
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}
+  return r;
+}
+function togetherUnits(people,rules=[]){
+  const parent=new Map();
+  function root(n){
+    if(!parent.has(n))parent.set(n,n);
+    if(parent.get(n)!==n)parent.set(n,root(parent.get(n)));
+    return parent.get(n);
+  }
+  // Merge overlapping rules before removing absentees, so a missing member
+  // does not split a set of people who were specified as one team.
+  for(const rule of rules){
+    if(!rule.length)continue;
+    for(const n of rule.slice(1))parent.set(root(n),root(rule[0]));
+  }
+  const units=new Map();
+  for(const n of people){const key=root(n);if(!units.has(key))units.set(key,[]);units.get(key).push(n);}
+  return [...units.values()];
+}
+function groupNumbers(numbers,mode,blocked,opts={}){
+  if(numbers.length<2) return {status:'too-few'};
+  const random=opts.random??Math.random, budget=opts.budget??160000, deadline=Date.now()+(opts.ms??450);
+  const people=shuffled(numbers,random), eligible=new Set(people);
+  const forced=new Set((opts.leaders??[]).filter(n=>eligible.has(n)));
+  const sizes=targetSizes(people.length,mode);
+  const balance=opts.balance;
+  const forbidden=new Set();
+  for(const rule of blocked){
+    const active=rule.filter(n=>eligible.has(n));
+    if(active.length>sizes.length)return {status:'impossible',reason:'apart-capacity',capacity:sizes.length};
+    for(const [i,a] of active.entries())for(const b of active.slice(i+1))forbidden.add(pairKey(a,b));
+  }
+  const units=togetherUnits(people,opts.together).map(members=>({
+    members,size:members.length,leaders:members.filter(n=>forced.has(n)).length,
+    boys:balance?members.filter(n=>balance.isBoy(n)).length:0
+  }));
+  for(const unit of units){
+    if(unit.size>Math.max(...sizes))return {status:'impossible',reason:'together-capacity',capacity:Math.max(...sizes)};
+    if(unit.members.some((a,i)=>unit.members.slice(i+1).some(b=>forbidden.has(pairKey(a,b)))))return {status:'impossible',reason:'conflict'};
+  }
+  const compatible=units.map(a=>units.map(b=>a!==b&&
+    !a.members.some(x=>b.members.some(y=>forbidden.has(pairKey(x,y))))));
+  const ok=(a,b)=>compatible[a][b];
+  const prev=new Set((opts.previous??[]).flatMap(g=>g.members.flatMap((a,i)=>g.members.slice(i+1).map(b=>pairKey(a,b)))));
+  let effort=0, timed=false;
+  const dead=new Set();
+  function stop(){return timed ||= (++effort>budget || Date.now()>deadline);}
+  function solve(left,available){
+    if(!left.length) return [];
+    if(stop()) return null;
+    const key=available.join(',')+'|'+left.join(',');
+    if(dead.has(key)) return null;
+    const leftForced=left.reduce((n,id)=>n+units[id].leaders,0);
+    const leftBoys=balance?left.reduce((n,id)=>n+units[id].boys,0):0;
+    const bounds=balance?available.map(k=>balance.quota(k)).reduce(([a,b],[c,d])=>[a+c,b+d],[0,0]):null;
+    if(bounds&&(leftBoys<bounds[0]||leftBoys>bounds[1]))return null;
+    let pivot, partners, capacity=Infinity;
+    const min=Math.min(...available);
+    for(const a of left){
+      const neighbors=left.filter(b=>b!==a&&ok(a,b));
+      const room=units[a].size+neighbors.reduce((n,id)=>n+units[id].size,0);
+      if(room<min){dead.add(key);return null;}
+      if(!partners||room<capacity||
+        (room===capacity&&(units[a].size>units[pivot].size||
+          (units[a].size===units[pivot].size&&units[a].leaders>units[pivot].leaders)))){
+        pivot=a;partners=neighbors;capacity=room;
+      }
+    }
+    const repeated=id=>units[pivot].members.reduce((n,a)=>n+units[id].members.filter(b=>prev.has(pairKey(a,b))).length,0);
+    partners.sort((a,b)=>repeated(a)-repeated(b));
+    function* choices(g,rest,need,quota=null,boys=0,leaders=0,leaderTarget=null){
+      if(stop()) return;
+      const room=rest.reduce((n,id)=>n+units[id].size,0);
+      if(room<need)return;
+      if(leaderTarget!==null){
+        const possible=rest.reduce((n,id)=>n+units[id].leaders,0);
+        if(leaders>leaderTarget||leaders+Math.min(need,possible)<leaderTarget||
+          leaders+Math.max(0,need-(room-possible))>leaderTarget)return;
+      }
+      if(quota){
+        const possible=rest.reduce((n,id)=>n+units[id].boys,0);
+        if(boys>quota[1]||boys+Math.min(need,possible)<quota[0]||boys+Math.max(0,need-(room-possible))>quota[1])return;
+      }
+      if(!need){yield g;return;}
+      for(let i=0;i<rest.length&&!timed;i++){
+        const n=rest[i];
+        if(units[n].size>need)continue;
+        yield* choices([...g,n],rest.slice(i+1).filter(m=>ok(m,n)),need-units[n].size,quota,boys+units[n].boys,leaders+units[n].leaders,leaderTarget);
+      }
+    }
+    for(const k of new Set(available)){
+      if(k<units[pivot].size||k>capacity) continue;
+      const remaining=available.slice(), index=remaining.indexOf(k); remaining.splice(index,1);
+      let quota=null;
+      if(balance){
+        const [low,high]=balance.quota(k);
+        quota=[Math.max(low,leftBoys-(bounds[1]-high)),Math.min(high,leftBoys-(bounds[0]-low))];
+        if(quota[0]>quota[1])continue;
+      }
+      // Leader counts order the search; they never rule out an otherwise valid team.
+      // Try counts near the remaining average first, then every other possible count.
+      const average=leftForced/available.length;
+      const targets=leftForced?Array.from({length:Math.min(k,leftForced)+1},(_,n)=>n)
+        .sort((a,b)=>Math.abs(a-average)-Math.abs(b-average)||b-a):[null];
+      for(const target of targets){
+        for(const group of choices([pivot],partners,k-units[pivot].size,quota,units[pivot].boys,units[pivot].leaders,target)){
+          const result=solve(left.filter(n=>!group.includes(n)),remaining);
+          if(result) return [group.flatMap(id=>units[id].members),...result];
+          if(timed) return null;
+        }
+        if(timed) return null;
+      }
+      if(timed) return null;
+    }
+    dead.add(key);
+    return null;
+  }
+  const result=solve(units.map((_,id)=>id),sizes);
+  if(!result) return {status:timed?'search-limit':'impossible'};
+  return {status:'ok',groups:shuffled(result,random).map(group=>({
+    members:group.slice().sort((a,b)=>a-b),
+    leader:group.find(n=>forced.has(n))??(opts.autoLeader?group[Math.floor(random()*group.length)]:null)
+  }))};
+}
+function groupRoster(people,mode,blocked,opts={},policy='random',gender=[]){
+  if(people.length<2||policy==='random')return groupNumbers(people,mode,blocked,opts);
+  if(people.some(p=>!['boy','girl'].includes(gender[p-1])))return {status:'gender-missing'};
+  const boys=people.filter(p=>gender[p-1]==='boy'), girls=people.filter(p=>gender[p-1]==='girl');
+  if(policy==='balanced'){
+    const key=new Set(boys);
+    return groupNumbers(people,mode,blocked,{...opts,balance:{isBoy:n=>key.has(n),quota:k=>[Math.floor(k*boys.length/people.length),Math.ceil(k*boys.length/people.length)]}});
+  }
+  if(policy==='separate'){
+    if(boys.length===1||girls.length===1)return {status:'gender-alone'};
+    if(togetherUnits(people,opts.together).some(unit=>new Set(unit.map(n=>gender[n-1])).size>1))return {status:'impossible',reason:'gender-together'};
+    const groups=[];
+    for(const set of [boys,girls]){
+      if(!set.length)continue;
+      const result=groupNumbers(set,mode,blocked,opts);
+      if(result.status!=='ok')return result;
+      groups.push(...result.groups);
+    }
+    return {status:'ok',groups:shuffled(groups,opts.random??Math.random)};
+  }
+  return groupNumbers(people,mode,blocked,opts);
+}
+const writeProjection=groups=>groups.map(g=>g.members.join('-')+(g.leader?'~'+g.leader:'')).join('.');
+function readProjection(value){
+  if(value.length>250||!/^\d{1,2}(?:-\d{1,2}){1,7}(?:~\d{1,2})?(?:\.\d{1,2}(?:-\d{1,2}){1,7}(?:~\d{1,2})?)*$/.test(value)) return [];
+  const groups=value.split('.').map(raw=>{const [m,l]=raw.split('~');return {members:m.split('-').map(Number),leader:l?+l:null};});
+  const all=groups.flatMap(g=>g.members);
+  return all.length<=50&&new Set(all).size===all.length&&all.every(n=>n>=1&&n<=50)&&groups.every(g=>g.leader===null||g.members.includes(g.leader))?groups:[];
+}
+function renderBoard(board,groups){
+  board.replaceChildren(...groups.map((g,i)=>{
+    const item=document.createElement('article'); item.className='group';
+    const label=document.createElement('p');label.className='team-label';
+    const prefix=document.createElement('span');prefix.textContent='チーム ';
+    const index=document.createElement('b');index.textContent=String(i+1);label.append(prefix,index);
+    const numbers=document.createElement('div');numbers.className='members';
+    for(const n of g.members){
+      const number=document.createElement('div');number.className='member';
+      const digit=document.createElement('b');digit.textContent=n;number.append(digit);
+      numbers.append(number);
+    }
+    item.append(label,numbers);return item;
+  }));
+}
+if(typeof module!=='undefined') module.exports={pairKey,targetSizes,groupNumbers,groupRoster,readProjection,writeProjection};

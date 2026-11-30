@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 108" fill="none">
+  <title>さっとチームのロゴ：笑顔のふたつのカード</title>
+  <path d="M8 34h10M5 45h8M110 83h10" stroke="#8BB9CD" stroke-width="4" stroke-linecap="round"/>
+  <path d="m108 12 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#F2B74D"/>
+  <g transform="rotate(-12 46 59)">
+    <rect x="19" y="26" width="55" height="65" rx="16" fill="#267F80"/>
+    <rect x="19" y="21" width="55" height="65" rx="16" fill="#A6E4D4" stroke="#24666D" stroke-width="3"/>
+    <path d="M32 33h13" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="35" cy="50" r="3" fill="#253D53"/><circle cx="55" cy="50" r="3" fill="#253D53"/>
+    <path d="M37 61q8 9 16 0" stroke="#253D53" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(11 86 60)">
+    <rect x="58" y="30" width="55" height="65" rx="16" fill="#C18D37"/>
+    <rect x="58" y="25" width="55" height="65" rx="16" fill="#FFDA80" stroke="#986A2A" stroke-width="3"/>
+    <path d="M71 37h13" stroke="#FFF8DF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="75" cy="54" r="3" fill="#253D53"/><circle cx="95" cy="54" r="3" fill="#253D53"/>
+    <path d="M77 65q8 9 16 0" stroke="#253D53" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

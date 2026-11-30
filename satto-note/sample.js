@@ -1,14 +1,15 @@
 'use strict';
-(()=>{
+(async()=>{
 const $=id=>document.getElementById(id),M=window.SattoSample,NS='http://www.w3.org/2000/svg',launchKey='satto-sample-launch-v1',draftKey='satto-sample-draft-v1';
 const say=s=>{$('status').textContent=s;};
 const clamp=(v,lo,hi)=>Math.min(Math.max(lo,v),Math.max(lo,hi));
 const node=(tag,attributes={},text)=>{const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attributes))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e;};
 const safeTags=new Set(['svg','g','rect','line','text','tspan','path','circle','ellipse']);
-let paper, savedItems=[];
+let paper=await window.SattoSampleTransfer.receive(), savedItems=[];
 try {
   const launch=sessionStorage.getItem(launchKey);
-  if(launch){paper=JSON.parse(launch);sessionStorage.removeItem(launchKey);sessionStorage.removeItem(draftKey);}
+  if(paper){sessionStorage.removeItem(launchKey);sessionStorage.removeItem(draftKey);}
+  else if(launch){paper=JSON.parse(launch);sessionStorage.removeItem(launchKey);sessionStorage.removeItem(draftKey);}
   else {const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');paper=saved?.paper;savedItems=saved?.items||[];}
 } catch{}
 try{window.opener=null;}catch{}
@@ -143,7 +144,7 @@ function sync(){
 }
 let textSize=5,strokeSize=.65,defaultLetter=0,defaultLine=125,defaultFont='klee',defaultLocalName='';
 const listedFonts=new Set();
-let fontDataUrl;
+let fontDataUrl=window.SattoBundledFont||'';
 const fontFile='fonts/klee-one-regular.woff2';
 function syncFont(){
   const i=tool==='select'?chosen():null;

@@ -196,14 +196,13 @@ $('paper').addEventListener('input',()=>{renderList();render();});
 $('openSample').onclick=()=>{
   const {svg,pageW,pageH,pageCount,backgroundRegions,backgroundFields}=window.lastSheet;
   const payload={svg,w:pageW,h:pageH,pageCount,regions:backgroundRegions,fields:backgroundFields,title:$('current').textContent};
-  const key='satto-sample-launch-v1';
   try {
-    sessionStorage.setItem(key,JSON.stringify(payload));
-    const tab=window.open('sample.html?v=24','_blank');
-    sessionStorage.removeItem(key);
+    const tab=window.SattoSampleTransfer.open(payload,()=>{
+      $('sampleStatus').textContent='見本の画面に用紙を渡せませんでした。もう一度「ノート見本を作る」を押してください。';
+    });
     $('sampleStatus').textContent=tab?'別のタブで見本を編集できます。':'別タブがブロックされました。このサイトのポップアップを許可して、もう一度押してください。';
   }catch {
-    $('sampleStatus').textContent='別タブに用紙を渡せませんでした。ブラウザーの保存設定をご確認ください。';
+    $('sampleStatus').textContent='見本の画面を開けませんでした。もう一度お試しください。';
   }
 };
 renderList();render();

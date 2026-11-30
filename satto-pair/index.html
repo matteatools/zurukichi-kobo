@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>さっとチーム｜ズル吉工房</title><meta name="description" content="人数と欠席を選んで、さっとチーム分け。名簿なしでも使える、ズル吉工房のチーム分けツール。">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="board.css"><link rel="stylesheet" href="playful.css">
+<script defer src="solver.js"></script><script defer src="roster.js"></script><script defer src="board.js"></script><script defer src="storage.js"></script><script defer src="teacher-details.js"></script><script defer src="app.js"></script></head>
+<body>
+<main class="wrap home">
+<section id="pick" class="pick" aria-labelledby="pick-heading">
+<div class="brand" aria-label="ズル吉工房 さっとチーム">
+  <img class="brand-mark" src="logo.svg" width="128" height="108" alt="">
+  <div class="brand-type"><span class="brand-maker">ズル吉工房</span><p class="brand-name">さっと<span>チーム</span></p></div>
+</div>
+<p class="brand-tagline">さっと分けて、いっしょに。</p>
+<div class="attendance-picker">
+<div class="attendance-tools">
+<div class="number-setting" id="number-setting">
+<label for="number-count">クラスの人数<small id="count-help">欠席者を含む</small></label>
+<div class="counter"><button type="button" id="count-minus" aria-label="１人減らす">−</button><input id="number-count" type="number" min="2" max="40" inputmode="numeric" value="30" aria-describedby="count-help count-note"><button type="button" id="count-plus" aria-label="１人増やす">＋</button></div><span class="count-unit">人</span>
+</div>
+
+<div class="attendance-side">
+<label class="roster-toggle"><input id="use-roster" type="checkbox"> 名前で表示</label>
+<button id="open-absences" class="absence-trigger" type="button" aria-haspopup="dialog" aria-controls="absence-dialog">欠席は？ <small id="abs-count">0人</small></button>
+</div>
+</div>
+<p class="attendance-summary" role="status"><span id="attendance-summary">全30人・欠席0人</span><strong id="present-count">参加 30 人</strong></p>
+<p id="count-note" class="count-note" role="status"></p><p id="name-mode-note" class="count-note" role="status"></p>
+</div>
+<h1 id="pick-heading">何人チーム<span>にする？</span></h1>
+<div class="mode" role="group" aria-label="何人チームにする？">
+<button data-mode="2"><b>2</b><span>人</span></button><button data-mode="3"><b>3</b><span>人</span></button><button data-mode="4"><b>4</b><span>人</span></button><button data-mode="5"><b>5</b><span>人</span></button><button data-mode="6"><b>6</b><span>人</span></button><button data-mode="7"><b>7</b><span>人</span></button><button data-mode="8"><b>8</b><span>人</span></button>
+</div>
+<p class="remainder-note"><span>余りは自動で調整します。</span><span>1人チームにはしません。</span></p>
+<div class="customize-area"><button type="button" id="open-settings" class="customize" aria-haspopup="dialog" aria-controls="settings"><span class="customize-label"><span aria-hidden="true">⚙</span> カスタマイズ</span></button></div>
+<p id="save-note" class="save-note" role="status"></p>
+</section>
+<section class="results" aria-labelledby="result-heading" id="results" hidden><div class="resultbar"><div class="result-title"><img src="logo.svg" width="56" height="48" alt=""><h2 id="result-heading" tabindex="-1">今日のチーム</h2></div>
+<div class="result-actions" id="result-actions"><button id="back-pick" type="button">人数を選び直す</button><button id="retry" type="button" hidden>もう一度</button><button id="project" type="button" hidden>結果だけ映す</button></div>
+<div class="result-actions" id="projection-actions" hidden>
+<button id="projection-fullscreen" type="button">全画面</button>
+<button id="stop-projection" type="button">操作画面に戻る</button>
+</div></div>
+<div class="result-status" id="result-status"><p id="status" role="status"></p><button id="failure-details" type="button" aria-haspopup="dialog" aria-controls="details-confirm" hidden>※詳細</button></div><div id="groups" class="groups"></div></section>
+</main>
+<button id="open-details" class="corner-details" type="button" aria-haspopup="dialog" aria-controls="details-confirm">詳細</button>
+<dialog id="details-confirm" aria-labelledby="details-confirm-heading" aria-describedby="details-confirm-note">
+  <div class="section"><h2 id="details-confirm-heading">詳細を表示しますか？</h2>
+  <p id="details-confirm-note" class="hint">先生用の設定や理由が表示されます。子どもたちに見えない状態で開いてください。</p>
+  <div class="confirm-actions"><button id="details-no" type="button" autofocus>いいえ</button><button id="details-yes" type="button">はい</button></div></div>
+</dialog>
+<dialog id="teacher-details" aria-labelledby="teacher-details-heading">
+  <div class="setting-head"><h2 id="teacher-details-heading">先生用の詳細</h2><button id="close-details" type="button" autofocus>閉じる</button></div>
+  <div id="teacher-details-content" class="section"></div>
+  <div class="details-footer"><button id="review-settings" type="button">カスタマイズを開く</button></div>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-heading"><div class="setting-head"><h2 id="settings-heading">カスタマイズ</h2><button id="close-settings" type="button">完了</button></div>
+<div class="section">
+<label class="roster-label" for="group-policy">チーム分けの方法</label>
+<select id="group-policy" class="policy">
+  <option value="random">完全ランダム</option><option value="balanced">男女均等</option><option value="separate">男女別</option>
+</select>
+<p id="policy-note" class="hint"></p>
+<label class="check gender-color-setting"><input id="gender-color" type="checkbox"> 男女色表示（<span class="legend-boy">男子は青</span>、<span class="legend-girl">女子は赤</span>）</label>
+</div>
+<details class="section" id="roster-section">
+<summary>名簿作成 <small id="roster-count"></small></summary>
+<p class="hint">40番まで登録できます。名前は１人５文字まで。空欄は出席番号で表示します。男女は必要なときだけ選んでください。</p>
+<div class="roster-scroll">
+<table class="roster-table"><thead><tr><th scope="col">出席番号</th><th scope="col">名前</th><th scope="col">男女</th></tr></thead><tbody id="roster-rows"></tbody></table>
+</div>
+<details class="paste-names"><summary>名前をまとめて貼り付ける</summary>
+<label class="sr" for="names">１行に１人の名簿</label><textarea id="names" rows="4" maxlength="4000" placeholder="あおい&#10;ひなた&#10;ゆう"></textarea>
+<button id="paste-names" type="button">先頭の行から入れる</button>
+</details>
+<div class="roster-actions">
+<button id="apply-names" type="button">この名簿を使う</button>
+</div>
+<p id="roster-note" role="status"></p>
+<p class="hint">入力した名前は、下の「一緒」「別々」「中心になる人」の選択欄にすぐ表示されます。「この名簿を使う」で結果も名前表示に切り替わります。「完了」でも入力を反映します。番号に戻すときは「名前で表示」をオフにしてください。</p>
+</details>
+<div class="section"><label class="check"><input id="remember" type="checkbox" aria-describedby="remember-help"> 次回も使う（名簿・設定を保存）</label>
+<p id="remember-help" class="hint">オンなら、同じブラウザーで次回も自動で読み込みます。オフにすると保存済みの名簿・設定を消し、今回だけ使います。欠席は毎回選び直します。名簿や設定をサーバーに送ることはありません。</p><p id="storage-note" class="note" role="status"></p></div>
+<details class="section" id="together-section">
+<summary id="together-summary">同じチームに入れたい <small id="together-count"></small></summary>
+<p class="hint">2〜8人を選んで追加すると、選んだ人を全員同じチームにします。</p>
+<form id="together-form" class="condition-editor">
+<div id="together-picks" class="picks condition-picks" role="group" aria-label="同じチームに入れたい人"></div>
+<div class="condition-tools"><p id="together-selected" role="status">0人選択 / 8人まで</p><button id="together-add" type="submit" disabled>この条件を追加</button></div>
+</form>
+<p class="note" id="together-note" role="status"></p><ul id="together-list" class="rules"></ul>
+</details>
+<details class="section" id="apart-section">
+<summary id="apart-summary">同じチームにしない <small id="apart-count"></small></summary>
+<p class="hint">2〜8人を選んで追加すると、選んだ人を全員別々のチームにします。</p>
+<form id="apart-form" class="condition-editor">
+<div id="apart-picks" class="picks condition-picks" role="group" aria-label="同じチームにしない人"></div>
+<div class="condition-tools"><p id="apart-selected" role="status">0人選択 / 8人まで</p><button id="apart-add" type="submit" disabled>この条件を追加</button></div>
+</form>
+<p class="note" id="apart-note" role="status"></p><ul id="apart-list" class="rules"></ul>
+</details>
+<details class="section"><summary>チームの中心になる人 <small id="leader-count"></small></summary><p class="hint">先生用の配置設定です。選んだ人をできるだけ各チームに分散します。同じチームに2人以上入ることもあります。通常の結果画面には表示せず、確認後の「詳細」でだけ見られます。</p><div id="leader-picks" class="picks" role="group" aria-label="チームの中心になる人"></div></details>
+<fieldset class="section party-setting">
+<legend>パーティー演出</legend>
+<div class="party-options">
+<label><input type="radio" name="party" value="off" checked><span>なし</span></label>
+<label><input type="radio" name="party" value="small"><span>小</span></label>
+<label><input type="radio" name="party" value="large"><span>大</span></label>
+</div>
+<p id="party-hint" class="hint">すぐにすべてのチームを表示します。</p>
+</fieldset>
+</dialog>
+<dialog id="absence-dialog" aria-labelledby="absence-heading">
+  <div class="setting-head"><h2 id="absence-heading">欠席は？</h2><button id="done-absences" type="button" autofocus>完了</button></div>
+  <div class="section">
+    <p class="hint absence-hint">今日いない人にチェックを入れてください。</p>
+    <div id="absences" class="absence-list" role="group" aria-label="欠席する人"></div>
+    <div class="absence-footer"><p id="absence-total" role="status"></p><button id="clear-abs" type="button" class="quiet">チェックを全解除</button></div>
+  </div>
+</dialog></body></html>
