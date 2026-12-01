@@ -42,6 +42,7 @@ function createTeacherDetails(snapshot,review){
       content.append(box);
     }
     content.append(node('p','チーム分け：'+({random:'完全ランダム',balanced:'男女均等',separate:'男女別'}[data.policy])+' ／ 参加 '+data.present.length+'人','details-method'));
+    content.append(node('p','人数の調整：'+(data.remainderTeam?'端数チームを作る':'人数差を1以内にする（男女別では男女ごと）'),'details-method'));
     content.append(node('p','同じ相手をできるだけ避ける：'+(data.avoidHistory?'オン':'オフ')+' ／ 履歴 '+data.historyRounds+'回','details-method'));
     const legend=node('div',null,'private-legend');
     for(const [kind,text] of [['center','中心：できるだけ分散'],['together','一緒：同じチーム'],['apart','別々：全員別チーム']])legend.append(node('span',text,'private-tag '+kind));

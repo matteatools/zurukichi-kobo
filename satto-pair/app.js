@@ -12,6 +12,7 @@ let party=partyLevel(displaySettings.party);
 let policy=['balanced','separate'].includes(displaySettings.policy)?displaySettings.policy:'random';
 let genderColor=displaySettings.genderColor===true;
 let rosterOn=displaySettings.rosterOn===true;
+let remainderTeam=displaySettings.remainderTeam===true;
 let avoidHistory=displaySettings.avoidHistory===true,teamHistory=readTeamHistory(s.teamHistory);
 let mode=2, busy=false, projection=[], projectionColors=[], projectionBadges=[], latestResult=null, pickerNames=null;
 const count=()=>numberCount;
@@ -34,11 +35,11 @@ const roster=()=>Array.from({length:count()},(_,i)=>i+1);
 const present=()=>roster().filter(n=>!absent.has(n));
 const teacherDetails=createTeacherDetails(()=>({
   busy,people:roster(),present:present(),leaders:[...forced].sort((a,b)=>a-b),
-  together,blocked,label:teacherLabel,policy,result:latestResult,avoidHistory,historyRounds:teamHistory.rounds
+  together,blocked,label:teacherLabel,policy,result:latestResult,remainderTeam,avoidHistory,historyRounds:teamHistory.rounds
 }),openSettings);
 function persist(){
   const ok=SattoStorage.save({remember,
-    prefs:{numberCount,party,policy,genderColor,rosterOn,avoidHistory},
+    prefs:{numberCount,party,policy,genderColor,rosterOn,remainderTeam,avoidHistory},
     state:{blocked,together,forced:[...forced],auto:false,teamHistory},
     roster:{names:names.slice(0,ROSTER_SIZE),gender:gender.slice(0,ROSTER_SIZE)}
   });
@@ -195,6 +196,8 @@ $('group-policy').value=policy;$('policy-note').textContent=policyHint[policy];
 $('group-policy').onchange=()=>{policy=$('group-policy').value;$('policy-note').textContent=policyHint[policy];changed();};
 $('gender-color').checked=genderColor;
 $('gender-color').onchange=()=>{genderColor=$('gender-color').checked;changed();};
+$('remainder-team').checked=remainderTeam;
+$('remainder-team').onchange=()=>{remainderTeam=$('remainder-team').checked;changed();};
 $('number-count').value=numberCount;
 function applyNumberCount(report=true){
   const n=$('number-count').valueAsNumber;
@@ -293,7 +296,7 @@ function make(next){
   $('project').hidden=true;$('retry').hidden=true;$('failure-details').hidden=true;
   $('open-details').disabled=true;$('status').textContent='チーム分け中…';projection=[];
   setTimeout(()=>{
-    const result=groupRoster(present(),mode,blocked,{leaders:[...forced],pairHistory:avoidHistory?teamHistory.pairs:{},together},policy,gender);
+    const result=groupRoster(present(),mode,blocked,{leaders:[...forced],pairHistory:avoidHistory?teamHistory.pairs:{},together,remainderTeam},policy,gender);
     latestResult=result;
     if(result.status==='ok'){
       teamHistory=rememberTeams(teamHistory,result.groups);persist();summary();

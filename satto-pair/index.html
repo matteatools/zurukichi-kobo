@@ -30,7 +30,7 @@
 <div class="mode" role="group" aria-label="何人チームにする？">
 <button data-mode="2"><b>2</b><span>人</span></button><button data-mode="3"><b>3</b><span>人</span></button><button data-mode="4"><b>4</b><span>人</span></button><button data-mode="5"><b>5</b><span>人</span></button><button data-mode="6"><b>6</b><span>人</span></button><button data-mode="7"><b>7</b><span>人</span></button><button data-mode="8"><b>8</b><span>人</span></button>
 </div>
-<p class="remainder-note"><span>余りは自動で調整します。</span><span>1人チームにはしません。</span></p>
+<p class="remainder-note"><span>人数は自動で調整します。</span><span>1人チームにはしません。</span></p>
 <div class="customize-area"><button type="button" id="open-settings" class="customize" aria-haspopup="dialog" aria-controls="settings"><span class="customize-label"><span aria-hidden="true">⚙</span> カスタマイズ</span></button></div>
 <p id="save-note" class="save-note" role="status"></p>
 </section>
@@ -61,6 +61,10 @@
 </select>
 <p id="policy-note" class="hint"></p>
 <label class="check gender-color-setting"><input id="gender-color" type="checkbox"> 男女色表示（<span class="legend-boy">男子は青</span>、<span class="legend-girl">女子は赤</span>）</label>
+</div>
+<div class="section">
+<label class="check"><input id="remainder-team" type="checkbox" aria-describedby="remainder-help"> 端数チームを作る</label>
+<p id="remainder-help" class="hint">通常は人数差が1以内になるように分けます。チェックすると、選んだ人数のチームを優先し、余りを別チームにします。1人だけ余る場合は調整します。男女別では、男女それぞれで調整します。</p>
 </div>
 <div class="section">
 <label class="check"><input id="avoid-history" type="checkbox" aria-describedby="history-help"> これまで同じチームになった人をできるだけ避ける</label>

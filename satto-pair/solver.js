@@ -1,7 +1,12 @@
 'use strict';
 const pairKey=(a,b)=>a<b?a+':'+b:b+':'+a;
-function targetSizes(n,k){
+function targetSizes(n,k,remainderTeam=false){
   if(n<2) return [];
+  if(!remainderTeam){
+    // Spread the remainder over all teams; cap the count to avoid singletons.
+    const count=Math.min(Math.ceil(n/k),Math.floor(n/2)),base=Math.floor(n/count),extra=n%count;
+    return Array.from({length:count},(_,i)=>base+(i<extra?1:0));
+  }
   const groups=Array(Math.floor(n/k)).fill(k), extra=n%k;
   if(extra>1) groups.push(extra);
   if(extra===1){
@@ -38,7 +43,7 @@ function groupNumbers(numbers,mode,blocked,opts={}){
   const random=opts.random??Math.random, budget=opts.budget??160000, deadline=Date.now()+(opts.ms??450);
   const people=shuffled(numbers,random), eligible=new Set(people);
   const forced=new Set((opts.leaders??[]).filter(n=>eligible.has(n)));
-  const sizes=targetSizes(people.length,mode);
+  const sizes=targetSizes(people.length,mode,opts.remainderTeam===true);
   const balance=opts.balance;
   const forbidden=new Set();
   for(const rule of blocked){
@@ -96,6 +101,7 @@ function groupNumbers(numbers,mode,blocked,opts={}){
     }
     function* choices(g,rest,need,quota=null,boys=0,leaders=0,leaderTarget=null,cost=0){
       if(stop()) return;
+      if(cost>limit)return;
       const room=rest.reduce((n,id)=>n+units[id].size,0);
       if(room<need)return;
       if(leaderTarget!==null){
@@ -120,6 +126,15 @@ function groupNumbers(numbers,mode,blocked,opts={}){
     for(const k of new Set(available)){
       if(k<units[pivot].size||k>capacity) continue;
       const remaining=available.slice(), index=remaining.indexOf(k); remaining.splice(index,1);
+      // Units too large for every later team must fit in this one. In particular,
+      // do not spend the only 8-person slot while a required group of 8 remains.
+      const largestRemaining=Math.max(0,...remaining);
+      const required=[pivot,...left.filter(id=>id!==pivot&&units[id].size>largestRemaining)];
+      const requiredSize=required.reduce((sum,id)=>sum+units[id].size,0);
+      if(requiredSize>k||required.some((a,i)=>required.slice(i+1).some(b=>!ok(a,b))))continue;
+      const candidates=partners.filter(id=>!required.includes(id)&&required.every(a=>ok(a,id)));
+      const requiredBoys=required.reduce((sum,id)=>sum+units[id].boys,0);
+      const requiredLeaders=required.reduce((sum,id)=>sum+units[id].leaders,0);
       let quota=null;
       if(balance){
         const [low,high]=balance.quota(k);
@@ -132,7 +147,7 @@ function groupNumbers(numbers,mode,blocked,opts={}){
       const targets=leftForced?Array.from({length:Math.min(k,leftForced)+1},(_,n)=>n)
         .sort((a,b)=>Math.abs(a-average)-Math.abs(b-average)||b-a):[null];
       for(const target of targets){
-        for(const group of choices([pivot],partners,k-units[pivot].size,quota,units[pivot].boys,units[pivot].leaders,target)){
+        for(const group of choices(required,candidates,k-requiredSize,quota,requiredBoys,requiredLeaders,target,groupCost(required))){
           const result=solve(left.filter(n=>!group.includes(n)),remaining,limit-groupCost(group));
           if(result) return [group,...result];
           if(timed) return null;

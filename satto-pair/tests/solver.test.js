@@ -18,8 +18,65 @@ function check(result,participants,apart=[],together=[]){
   }
 }
 
-test('2〜40人、2〜8人チームの基本動作を保つ',()=>{
-  for(let n=2;n<=40;n++)for(let size=2;size<=8;size++)check(groupNumbers(people(n),size,[]),people(n));
+test('2〜40人、2〜8人チームでは、全員を一度ずつ分けて人数差を1以内にする',()=>{
+  for(let n=2;n<=40;n++)for(let size=2;size<=8;size++){
+    const result=groupNumbers(people(n),size,[]);
+    check(result,people(n));
+    const sizes=result.groups.map(g=>g.members.length);
+    assert(Math.max(...sizes)-Math.min(...sizes)<=1,JSON.stringify({n,size,sizes}));
+  }
+});
+test('36人で8人を選ぶと、通常は8・7・7・7・7人にする',()=>{
+  const result=groupNumbers(people(36),8,[]);
+  check(result,people(36));
+  assert.deepEqual(result.groups.map(g=>g.members.length).sort((a,b)=>b-a),[8,7,7,7,7]);
+  assert.deepEqual(targetSizes(30,8),[8,8,7,7]);
+  assert.deepEqual(targetSizes(35,8),[7,7,7,7,7]);
+  assert.deepEqual(targetSizes(33,8),[7,7,7,6,6]);
+});
+test('端数チームを明示的に選んだ場合だけ8・8・8・8・4人にする',()=>{
+  const result=groupNumbers(people(36),8,[],{remainderTeam:true});
+  check(result,people(36));
+  assert.deepEqual(result.groups.map(g=>g.members.length).sort((a,b)=>b-a),[8,8,8,8,4]);
+  assert.deepEqual(targetSizes(33,8,true),[8,8,8,5,4]);
+  const off=groupNumbers(people(36),8,[],{remainderTeam:false});
+  assert.deepEqual(off.groups.map(g=>g.members.length).sort((a,b)=>b-a),[8,7,7,7,7]);
+});
+test('端数チーム設定でも1人チームは作らず、全員を一度ずつ分ける',()=>{
+  for(let n=2;n<=40;n++)for(let size=2;size<=8;size++){
+    check(groupNumbers(people(n),size,[],{remainderTeam:true}),people(n));
+  }
+  assert.deepEqual(targetSizes(5,2),[3,2]);
+  assert.deepEqual(targetSizes(3,8),[3]);
+});
+test('人数を均等にしても一緒・別々と履歴の条件を適用する',()=>{
+  const together=[people(8)],apart=[[1,9,17,25,33]];
+  const result=groupNumbers(people(36),8,apart,{together,leaders:[1,9,17,25,33],pairHistory:{'9:10':1}});
+  check(result,people(36),apart,together);
+  assert.deepEqual(result.groups.map(g=>g.members.length).sort((a,b)=>b-a),[8,7,7,7,7]);
+  assert.notEqual(teamOf(result,9),teamOf(result,10));
+});
+test('一緒の条件のために、端数チームへ勝手に切り替えない',()=>{
+  const together=[people(8),people(8).map(n=>n+8)];
+  assert.equal(groupNumbers(people(36),8,[],{together}).status,'impossible');
+  check(groupNumbers(people(36),8,[],{together,remainderTeam:true}),people(36),[],together);
+});
+test('男女均等でも人数差を1以内にし、男女比を保つ',()=>{
+  const gender=people(36).map(n=>n<=18?'boy':'girl');
+  for(const remainderTeam of [false,true]){
+    const result=groupRoster(people(36),8,[],{remainderTeam},'balanced',gender);
+    check(result,people(36));
+    assert.deepEqual(result.groups.map(g=>g.members.length).sort((a,b)=>b-a),remainderTeam?[8,8,8,8,4]:[8,7,7,7,7]);
+    for(const g of result.groups)assert(Math.abs(g.members.filter(n=>n<=18).length-g.members.length/2)<=.5);
+  }
+});
+test('男女別では、それぞれの人数を均等に分ける',()=>{
+  const gender=people(36).map(n=>n<=18?'boy':'girl');
+  const result=groupRoster(people(36),8,[],{},'separate',gender);
+  check(result,people(36));
+  assert(result.groups.every(g=>g.members.length===6&&new Set(g.members.map(n=>gender[n-1])).size===1));
+  const remainder=groupRoster(people(36),8,[],{remainderTeam:true},'separate',gender);
+  assert.deepEqual(remainder.groups.map(g=>g.members.length).sort((a,b)=>b-a),[8,8,8,8,2,2]);
 });
 test('同じチームに入れたい8人を分離しない',()=>{
   const together=[people(8)];
