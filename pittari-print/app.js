@@ -234,7 +234,7 @@ $('sourceFile').addEventListener('change',async e=>{
  if(pdfTask){pdfTask.destroy();pdfTask=null;pdfDoc=null;}
  try{if(f.size>25*1024*1024)throw Error('25MB以下のファイルを選んでください。');
  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
-  const lib=globalThis.pdfjsLib;if(token!==mediaToken)return;lib.GlobalWorkerOptions.workerSrc='./previous-prototype/vendor/pdfjs/pdf.worker.mjs';const root='./previous-prototype/vendor/pdfjs/';
+  const lib=globalThis.pdfjsLib;if(token!==mediaToken)return;lib.GlobalWorkerOptions.workerSrc='./vendor/pdfjs/pdf.worker.mjs';const root='./vendor/pdfjs/';
   const task=lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapUrl:root+'cmaps/',cMapPacked:true,BinaryDataFactory:globalThis.PittariBinaryDataFactory,useWorkerFetch:false,standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',isEvalSupported:false,enableXfa:false});pdfTask=task;
   let rejectPassword;const passwordError=new Promise((_,reject)=>rejectPassword=reject);task.onPassword=()=>{rejectPassword(Error('パスワード付きPDFは未対応です。画像に書き出してお試しください。'));task.destroy();};
   const doc=await Promise.race([task.promise,passwordError]);if(token!==mediaToken){task.destroy();return;}if(doc.numPages>200){task.destroy();throw Error('200ページ以下のPDFを選んでください。');}pdfDoc=doc;

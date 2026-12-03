@@ -7,3 +7,8 @@
 .print-hero h1 span{display:inline-block}.print-hero h1 span+span{margin-left:.2em}@media(max-width:650px){.print-hero h1 span{display:block}.print-hero h1 span+span{margin-left:0}}
 
 .team-art{background:#edf7f5}.team-art img{width:128px;height:108px;object-fit:contain}
+
+.roulette-art{background:#e6f1ee}
+.roulette-icon{position:relative;width:108px;height:108px;border:7px solid #e2ba6e;border-radius:50%;background:conic-gradient(#297367 0deg 60deg,#f2cc81 60deg 120deg,#bd6653 120deg 180deg,#529688 180deg 240deg,#eeddb4 240deg 300deg,#d88d59 300deg);box-shadow:0 4px 0 #bbd3cb}
+.roulette-icon::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:20px solid #254a42}
+.roulette-icon::after{content:"";position:absolute;inset:34px;border:3px solid #f9e9bf;border-radius:50%;background:#254a42}

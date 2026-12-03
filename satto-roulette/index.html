@@ -1,0 +1,67 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112d2a"><meta name="description" content="教室でさっと使える、2〜60種類のくじを引けるルーレット。"><title>さっとルーレット</title><link rel="stylesheet" href="style.css?v=17"><script src="engine.js?v=17" defer></script><script src="app.js?v=17" defer></script></head>
+<body><main>
+<header class="mast"><div class="brand"><span class="badge" aria-hidden="true">✦</span><div><h1>さっとルーレット</h1></div></div><div class="utility"><button type="button" id="sound" class="minor" aria-pressed="false">音：オフ</button><button type="button" id="projection" class="minor" aria-pressed="false">投影モード</button></div></header>
+<section class="stage" aria-label="ルーレット">
+<div class="wheel-area"><div class="wheel-shell"><div class="wheel-face"><canvas id="wheel" aria-hidden="true"></canvas></div><div class="wheel-rim" aria-hidden="true"></div><svg class="needle" viewBox="0 0 64 85" aria-hidden="true"><defs><linearGradient id="pointerMetal" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff5ce"/><stop offset=".46" stop-color="#e5b75e"/><stop offset="1" stop-color="#f8e09b"/></linearGradient></defs><path d="M32 82 9 39a26 26 0 1 1 46 0Z" fill="url(#pointerMetal)" stroke="#664224" stroke-width="3" stroke-linejoin="round"/><path d="M32 74 13 37a22 22 0 0 1 27-31" fill="none" stroke="#fff2c1" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="28" r="11" fill="#774924" stroke="#ffedb1" stroke-width="2"/><circle cx="32" cy="27" r="7" fill="#ead39b"/><path d="m28 30 8-6" stroke="#8e6535" stroke-width="2" stroke-linecap="round"/></svg><div class="hub" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 3c2 13 8 19 21 21-13 2-19 8-21 21C22 32 16 26 3 24 16 22 22 16 24 3Z" fill="currentColor"/><circle cx="24" cy="24" r="4" fill="#fff0b6"/></svg></div></div></div>
+<div class="bingo-machine" aria-hidden="true">
+<svg viewBox="0 0 280 240">
+<defs>
+<linearGradient id="drumWood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ab4243"/><stop offset=".55" stop-color="#752626"/><stop offset="1" stop-color="#3c1819"/></linearGradient>
+<linearGradient id="drumBrass" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff2b2"/><stop offset=".55" stop-color="#d6a353"/><stop offset="1" stop-color="#8c572e"/></linearGradient>
+<radialGradient id="drumBall" cx=".3" cy=".25" r=".75"><stop stop-color="#fffdfa"/><stop offset=".6" stop-color="#ffe09b"/><stop offset="1" stop-color="#ab602f"/></radialGradient>
+</defs>
+<ellipse cx="139" cy="222" rx="132" ry="11" fill="#061b1666"/>
+<path d="M35 203 53 105h12l-14 98ZM190 203l-9-98h12l16 98Z" fill="#704b2d" stroke="#c49150" stroke-width="3" stroke-linejoin="round"/>
+<path d="M30 200h177l9 17H21Z" fill="url(#drumBrass)" stroke="#775135" stroke-width="3" stroke-linejoin="round"/>
+<path d="M22 217h193v6H22Z" fill="#563722"/>
+<g class="bingo-drum">
+<path d="M95 18h66l47 47v66l-47 47H95l-47-47V65Z" fill="url(#drumWood)" stroke="url(#drumBrass)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M98 30h60l38 38v60l-38 38H98l-38-38V68Z" fill="none" stroke="#ffd5818c" stroke-width="2"/>
+<path d="M128 39l10 45 45 14-45 12-10 45-11-45-45-12 45-14Z" fill="url(#drumBrass)" stroke="#63292a" stroke-width="2"/>
+<path d="M84 137q14 14 32 16M176 61q-14-13-33-17" fill="none" stroke="#ffc17a84" stroke-width="3" stroke-linecap="round"/>
+<path d="M145 166h25v7h-25z" fill="#352018" stroke="#ffcf81" stroke-width="2"/>
+<circle cx="128" cy="98" r="17" fill="url(#drumBrass)" stroke="#753c2c" stroke-width="4"/>
+<circle cx="128" cy="98" r="6" fill="#7b4d2c"/>
+</g>
+<path d="M214 182l13 17 38-1-9 16h-37l-15-28Z" fill="#99613a" stroke="#edbd6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M226 199h36" stroke="#fff1c4" stroke-width="2" stroke-linecap="round"/>
+<g class="bingo-ball"><circle cx="242" cy="189" r="10" fill="url(#drumBall)" stroke="#794a2a" stroke-width="1.5"/><circle cx="239" cy="186" r="3" fill="#fff8dc"/></g>
+</svg>
+</div>
+<div class="controls">
+<div id="result" class="result" data-state="ready" aria-live="polite" aria-atomic="true"><span class="result-rays" aria-hidden="true"></span><span id="resultLabel">ルーレット</span><strong id="resultValue"></strong><small id="roundStatus" hidden></small></div>
+<div class="controls-inner">
+<div class="setup" id="numberSetup"><label for="count">数字の数</label><div class="stepper"><button type="button" id="less" aria-label="数字を1つ減らす">−</button><input id="count" type="number" min="2" max="60" step="1" inputmode="numeric" value="8"><button type="button" id="more" aria-label="数字を1つ増やす">＋</button></div><small>2〜60</small></div>
+<div class="bingo-options" id="bingoOptions" hidden><label for="bingoMax">数字の範囲</label><select id="bingoMax"><option value="30">1〜30</option><option value="50">1〜50</option><option value="75" selected>1〜75</option><option value="90">1〜90</option></select></div>
+<button type="button" id="spin" class="primary">回す</button><button type="button" id="skip" class="minor" hidden>演出をスキップ</button>
+<div class="custom-line"><button type="button" id="openSettings" class="minor">カスタマイズ</button><label class="custom-toggle"><input type="checkbox" id="useCustom"> カスタムを使う</label></div>
+<button type="button" id="bingoReset" class="minor" hidden>ビンゴをリセット</button>
+</div></div>
+<aside class="history" id="history" aria-labelledby="historyTitle" hidden>
+<header><h2 id="historyTitle">これまでの結果</h2><span id="historyCount"></span></header>
+<ol id="rouletteHistory" reversed></ol>
+<div id="bingoBoard" role="list" aria-label="出た数字が色付きになるビンゴ一覧" hidden></div>
+</aside></section>
+<footer class="mode-dock"><button type="button" id="bingoMode" class="minor" aria-pressed="false">ビンゴモード</button></footer>
+</main>
+<dialog id="settings" aria-labelledby="customTitle"><form id="form" novalidate>
+<header class="dialog-head"><div><small>先生用</small><h2 id="customTitle">カスタマイズ</h2></div><button type="button" class="minor" id="closeSettings">閉じる</button></header>
+<p class="settings-note">見本はそのまま使っても、好きな項目に書き換えてもOK。空欄は番号になります。</p>
+<details class="preset-panel" id="presetPanel">
+<summary>クラス別の保存・呼び出し</summary>
+<div class="preset-row"><label for="presetList">保存した設定</label><div class="preset-controls"><select id="presetList"></select><button type="button" class="minor" id="loadPreset">呼び出して使う</button><button type="button" class="minor" id="deletePreset" aria-label="選んだ設定を削除">削除</button></div></div>
+<div class="preset-row"><label for="presetName">今の設定に名前を付ける</label><div class="preset-controls"><input type="text" id="presetName" maxlength="40" placeholder="例：1年1組"><button type="button" class="minor" id="savePreset">名前を付けて保存</button></div></div>
+<div id="presetConfirm" class="delete-confirm" hidden><p id="presetWarning"></p><div><button type="button" class="minor" id="presetCancel">やめる</button><button type="button" class="minor" id="presetProceed"></button></div></div>
+<p class="weight-help">項目名・枠数・出し方などを、このブラウザーだけに保存します。ほかの端末には同期しません。</p>
+<p id="presetStatus" role="status"></p>
+</details>
+<div class="entry-toolbar">
+<div class="entry-buttons"><button type="button" class="minor add-entry" id="addEntry">＋ 項目を追加</button><button type="button" class="minor" id="addRewardExamples">ご褒美10選を入れる</button><button type="button" class="minor" id="clearEntries">項目をすべて消す</button></div>
+<p id="ticketTotal" class="ticket-total"></p></div>
+<p class="weight-help" id="emptyEntries" hidden>項目はありません。新しく作るときは「＋ 項目を追加」から。</p>
+<div class="entry entry-head" aria-hidden="true"><span>項目名</span><span>枠数</span><span>出し方</span><span>初回確率</span><span></span></div><div class="entries" id="entries"></div>
+<p class="weight-help">枠数は盤面の広さです。2枠ずつなら盤面は半々。「出さない」にしても、盤面の広さは変わりません。</p>
+<label class="once repeat-option"><input type="checkbox" id="once"> 一度出た結果は出さない</label>
+<div class="dialog-actions"><p id="error" role="alert"></p><div><button type="button" class="minor" id="clearRules">条件だけ解除</button><button type="submit" class="primary" id="applyCustom">保存してカスタムを使う</button></div></div>
+</form></dialog>
+</body></html>

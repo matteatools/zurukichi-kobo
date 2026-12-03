@@ -1,0 +1,5 @@
+# Local verification files and operating-system metadata are not upload assets.
+.local/
+Thumbs.db
+.DS_Store
+*.tmp

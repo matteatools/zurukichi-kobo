@@ -25,6 +25,7 @@ function Write-Package([string]$filename, $entries) {
       try {
         foreach ($name in $entries.Keys) {
           $entry = $zip.CreateEntry($name, [IO.Compression.CompressionLevel]::Optimal)
+          $entry.LastWriteTime = [DateTimeOffset]::Parse('2000-01-01T00:00:00Z')
           $output = $entry.Open()
           try { $bytes = [byte[]]$entries[$name]; $output.Write($bytes, 0, $bytes.Length) }
           finally { $output.Dispose() }
@@ -66,5 +67,32 @@ $teamEntries = [ordered]@{}
 foreach ($name in $teamFiles) {
   $teamEntries["satto-pair/$name"] = [IO.File]::ReadAllBytes((Join-Path $TeamSource $name))
 }
-Write-Package 'zurukichi-satto-note-offline.zip' $noteEntries
-Write-Package 'zurukichi-satto-team-offline.zip' $teamEntries
+
+$rouletteEntries = [ordered]@{}
+foreach ($name in @('index.html','style.css','engine.js','app.js','README.txt')) {
+  $rouletteEntries["satto-roulette/$name"] = [IO.File]::ReadAllBytes((Join-Path $SiteRoot "satto-roulette/$name"))
+}
+
+$printEntries = [ordered]@{}
+foreach ($name in @('index.html','style.css','app.js','README.txt')) {
+  $printEntries["pittari-print/$name"] = [IO.File]::ReadAllBytes((Join-Path $SiteRoot "pittari-print/$name"))
+}
+# Include the complete dependency and its licenses, using one canonical copy.
+$printRoot = Join-Path $SiteRoot 'pittari-print'
+Get-ChildItem -LiteralPath (Join-Path $printRoot 'vendor') -Recurse -File | Sort-Object FullName | ForEach-Object {
+  $relative = $_.FullName.Substring($printRoot.Length + 1).Replace('\', '/')
+  $printEntries["pittari-print/$relative"] = [IO.File]::ReadAllBytes($_.FullName)
+}
+
+& node (Join-Path $PSScriptRoot 'build-timer.mjs') $SiteRoot
+if ($LASTEXITCODE -ne 0) { throw 'Timer download build failed.' }
+Write-Package 'pittari-print-offline.zip' $printEntries
+Write-Package 'satto-note-offline.zip' $noteEntries
+Write-Package 'satto-team-offline.zip' $teamEntries
+Write-Package 'satto-roulette-offline.zip' $rouletteEntries
+
+# Remove only the four superseded downloads after all replacements are ready.
+foreach ($name in @('zurukichi-timer-offline.html','zurukichi-pittari-print-offline.zip','zurukichi-satto-note-offline.zip','zurukichi-satto-team-offline.zip')) {
+  $old = Join-Path $downloadPath $name
+  if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old }
+}
