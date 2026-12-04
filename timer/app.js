@@ -155,7 +155,7 @@ function renderPointRows(){
  draftPoints.forEach((p,i)=>{
   const row=pointElement('section');row.className='point-row';
   const header=pointElement('div');header.className='point-head';header.append(pointElement('span',`${i+1}`));
-  const del=pointElement('button','×');del.type='button';del.className='point-remove';del.setAttribute('aria-label',`${i+1}番目のお知らせを削除`);del.onclick=()=>{draftPoints.splice(i,1);renderPointRows();};header.append(del);row.append(header);
+  const del=pointElement('button','×');del.type='button';del.className='point-remove';del.setAttribute('aria-label',`${i+1}番目のお知らせを削除`);del.onclick=()=>removePoint(p.id,i);header.append(del);row.append(header);
   const time=pointElement('div');time.className='point-time';
   const basis=pointElement('select');basis.setAttribute('aria-label',`${i+1}番目のタイミング`);
   for(const[v,t]of[['elapsed','スタートから'],['remaining','ゴールから']]){const opt=pointElement('option',t);opt.value=v;basis.append(opt);}basis.value=p.basis;basis.onchange=()=>{p.basis=basis.value;renderPointRows();};
@@ -173,15 +173,43 @@ function renderPointRows(){
   if(textCheck.checked){const wrap=pointElement('div');wrap.className='notice-input';const input=pointElement('input');input.type='text';input.value=limitText(p.text??p.name);input.placeholder='あと5分';input.setAttribute('aria-label',`${i+1}番目の文字（12文字まで）`);const count=pointElement('span',`${textParts(input.value).length}/${TEXT_LIMIT}`);const saveText=()=>{if(input.composing)return;input.value=limitText(input.value);p.text=input.value;count.textContent=`${textParts(input.value).length}/${TEXT_LIMIT}`;};input.oncompositionstart=()=>input.composing=true;input.oncompositionend=()=>{input.composing=false;saveText();};input.oninput=saveText;wrap.append(input,count);textLine.append(wrap);}row.append(textLine);
   if(mode==='stopwatch'&&p.basis==='remaining'){const note=pointElement('span','ゴール前のお知らせはタイマーで使えます。');note.className='point-mode-note';row.append(note);}box.append(row);
  });$('addPoint').disabled=draftPoints.length>=6;
+ if(!draftPoints.length)box.append(pointElement('p','お知らせはありません。'));
 }
 
+// Persist before changing the running timer or hiding a row. Deleting one saved
+// reminder must not also save unrelated edits (or invalid fields) in the draft.
+function applyPointSettings(candidate){
+ const next=validatePoints(candidate);
+ localStorage.setItem(POINT_KEY,JSON.stringify({version:1,points:next}));
+ audioRequest++;points=next;pointLoadError='';
+ for(const m of['countdown','stopwatch'])runs[m]=syncRun(points,m,timer.configured,elapsedFor(m),runs[m].started);
+ render();
+}
+function removePoint(id,index){
+ const saved=points.some(p=>p.id===id);
+ try{
+  if(saved)applyPointSettings(points.filter(p=>p.id!==id));
+  draftPoints=draftPoints.filter(p=>p.id!==id);renderPointRows();
+  $('pointsMessage').textContent=saved?'お知らせを削除して保存しました。':'追加中のお知らせを取り消しました。';
+  const buttons=$('pointRows').querySelectorAll('.point-remove');
+  (buttons[Math.min(index,buttons.length-1)]||$('addPoint')).focus();
+ }catch{
+  $('pointsMessage').textContent='削除を保存できませんでした。お知らせは削除されていません。ブラウザーの保存設定を確認して、もう一度お試しください。';
+ }
+}
+function hasPointChanges(){return JSON.stringify(draftPoints)!==JSON.stringify(points);}
 function closeStages(){$('stagesDialog').close();menuButton.focus();}
+function requestCloseStages(){
+ if(hasPointChanges()&&!window.confirm('追加・変更はまだ保存されていません。変更を破棄して閉じますか？\n「×」で削除したお知らせは保存済みです。'))return;
+ closeStages();
+}
 $('openStages').addEventListener('click',()=>{closeMenu(false);draftPoints=points.map(p=>({...p}));$('pointsMessage').textContent=pointLoadError;renderPointRows();$('stagesDialog').showModal();});
 $('addPoint').addEventListener('click',()=>{if(draftPoints.length>=6)return;draftPoints.push({id:'p'+(++pointSerial),name:'',basis:'elapsed',seconds:60,color:'#ff6666',colorEnabled:false,sound:false,soundType:1,textEnabled:false,text:''});renderPointRows();});
-$('cancelPoints').addEventListener('click',closeStages);
-$('stagesDialog').addEventListener('cancel',()=>menuButton.focus());
+$('cancelPoints').addEventListener('click',requestCloseStages);
+$('stagesDialog').addEventListener('cancel',event=>{event.preventDefault();requestCloseStages();});
+window.addEventListener('beforeunload',event=>{if($('stagesDialog').open&&hasPointChanges()){event.preventDefault();event.returnValue='';}});
 
-$('savePoints').addEventListener('click',()=>{try{const next=validatePoints(draftPoints);localStorage.setItem(POINT_KEY,JSON.stringify({version:1,points:next}));audioRequest++;points=next;if(points.some(p=>p.sound))unlockSound();pointLoadError='';for(const m of['countdown','stopwatch'])runs[m]=syncRun(points,m,timer.configured,elapsedFor(m),runs[m].started);render();closeStages();}catch(e){$('pointsMessage').textContent=e.message||'設定を保存できません。';}});
+$('savePoints').addEventListener('click',()=>{try{applyPointSettings(draftPoints);if(points.some(p=>p.sound))unlockSound();closeStages();}catch(e){$('pointsMessage').textContent=e.message||'設定を保存できません。';}});
 
 for(const[id,rate]of[['rateSlow',.9],['rateNormal',1],['rateFast',1.1]])$(id).addEventListener('click',()=>{if(mode==='stopwatch')watch=setWatchRate(watch,rate,monotonicNow());else timer=setRate(timer,rate,Date.now());render();});
 $('hideEnabled').addEventListener('change',()=>{hideEnabled=$('hideEnabled').checked;render();});
