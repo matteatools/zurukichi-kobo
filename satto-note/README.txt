@@ -19,3 +19,17 @@
 Web版の入力内容や、ほかの端末での編集内容は引き継がれません。
 ダウンロード版は自動更新されません。更新時は最新版を保存し直してください。
 名簿・画像など利用者のデータは配布ファイルに含みません。
+
+原稿用紙の寸法（2026-12-07更新）
+・B4・400字：横向き1面。10mm角、行間4.5mm、左右200字ずつ。
+  記入欄は300×200mm（中央の間隔10mmを含む）。コピー用紙のJIS B4で印刷します。
+・200字：1行20字×10行。A4でも10mm角、行間4.5mmです。
+・400字をB5やA4で使うときは、ノートに貼る小型版（8mm角、行間3mm）です。
+・マス寸法はウチダス掲載の市販B4原稿用紙、10mm角と4.5mm行間の組合せは
+  JIS S 5508:2010 表2を参考にしています。中央の間隔・余白は本アプリの設計値です。
+・市販品にはB4特判358×252mmもありますが、本アプリはJIS B4 364×257mmを使います。
+参考（2026-12-07確認）：
+https://www.edu-catalog.uchida.co.jp/library/books/uchidas2026/book/seo/0096.html
+https://www.kokuyo.com/stationery/category/notebook-paper/manuscript/3426/
+https://kikakurui.com/s/S5508-2010-01.html#page-5 （規格本文の転載）
+https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+S+5508%3A2010 （日本規格協会の書誌）

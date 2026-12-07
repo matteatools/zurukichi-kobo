@@ -1,6 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catalog=[];const add=(id,name,cat,kind,data={})=>catalog.push({id,name,cat,kind,...data});
+// Commercial B4 sheets use 10mm cells; JIS S 5508 table 2 pairs them with a 4.5mm gap.
+const manuscriptStandard={cell:10,ruby:4.5};
 [[8,25,6,8],[10,21,7,10],[12,18,8,12],[15,15,10,15],[18,12,12,18]].forEach(([n,cell,cols,rows])=>add('j'+n,'国語 '+n+'マス','国語','grid',{cell,cols,rows}));
 [[6,22,10,6],[7,18,12,7],[14,15,10,14],[17,12,12,17]].forEach(([n,cell,cols,rows])=>add('m'+n,'算数 '+n+'マス','算数','grid',{cell,cols,rows}));
 [[50,22,5,10],[120,14,8,15],[200,11,10,20]].forEach(([n,cell,cols,rows])=>add('k'+n,'漢字 '+n+'字','漢字','kanji',{cell,cols,rows,ruby:4}));
@@ -11,7 +13,7 @@ add('graph5','グラフ用 5mm方眼（題名・軸の記入欄つき）','方�
 [5,10].forEach(step=>add('dot'+step,'点方眼 '+step+'mm','方眼・罫線','dots',{step}));
 add('h7','横罫 7mm','方眼・罫線','lines',{step:7});add('h10','横罫 10mm','方眼・罫線','lines',{step:10});add('v12','縦罫 12mm','国語','vertical',{step:12});add('v7','縦罫 7mm','方眼・罫線','vertical',{step:7});add('v10','縦罫 10mm','方眼・罫線','vertical',{step:10,also:'国語'});
 add('contact-v10','連絡帳 縦書き10行','連絡帳','contactVertical',{step:13.5,cols:10});add('contact-v14','連絡帳 縦書き14行','連絡帳','contactVertical',{step:10,cols:14});add('contact-h10','連絡帳 横書き・10日分','連絡帳','contactHorizontal',{days:10,linesPerDay:2,step:10});
-add('gen200','原稿用紙 200字','作文・日記','manuscript',{cols:10,rows:20,cell:10});add('gen400','原稿用紙 400字','作文・日記','manuscript',{cols:20,rows:20,cell:8});
+add('gen200','原稿用紙 200字','作文・日記','manuscript',{cols:10,rows:20,...manuscriptStandard});add('gen400','原稿用紙 400字','作文・日記','manuscript',{cols:20,rows:20,cell:8,ruby:3});
 add('diary','絵日記（横罫）','作文・日記','diary');add('diarygrid','絵日記（15mmマス）','作文・日記','diarygrid');
 add('observe','生活科の観察','観察・記録','observe');add('compare','くらべる観察','観察・記録','compare');add('experiment','実験の記録','観察・記録','boxes',{labels:['予想','調べ方・方法','結果','考えたこと']});add('book','読書メモ','観察・記録','boxes',{labels:['本の題名・作者','心に残った場面','その理由・考えたこと']});add('interview','インタビューメモ','観察・記録','interview');
 add('letter','お礼のお手紙（清書）','手紙','letter');add('draft','お礼のお手紙（下書き）','手紙','boxes',{labels:['何のお礼を伝えたい？','心に残っていること','これからのこと・結び']});
@@ -27,8 +29,8 @@ function selectTemplate(id){
   else if(active==='gen400'&&id!=='gen400'){manuscriptPaper=paper.value;paper.value=previousNotebookPaper;}
   active=id;renderList();render();
 }
-function renderList(){const q=$('search').value.trim();$('templates').innerHTML=notebookCatalog.filter(t=>(category==='すべて'||t.cat===category||t.also===category)&&(!q||(t.name+t.cat).includes(q))).map(t=>`<button data-id="${t.id}" class="${t.id===($('paper').value==='B4-mix'?$('mixLeft').value:active)?'active':''}">${t.name}<small>${t.cell?t.cell+'mm・寸法固定':t.cat}</small></button>`).join('')||'<p>見つかりませんでした</p>';document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>selectTemplate(b.dataset.id))}
-function makeSheet(t,mode){const paper=mode.startsWith('B4')?'B4':mode.startsWith('B5')?'B5':'A4',manuscript400=t.id==='gen400',kana=kanaTemplates.has(t.id),twoUp=paper==='B4'&&!manuscript400,duplex=mode.endsWith('-duplex'), wide=mode==='A4-wide', landscape=manuscript400||['m6','m7'].includes(t.id),pw=paper==='A4'?210:paper==='B4'&&!twoUp?257:182,ph=paper==='A4'?297:paper==='B4'&&!twoUp?364:257,W=landscape?ph:pw,H=landscape?pw:ph,cw=wide?W-16:landscape?246:174,ch=wide?H-16:landscape?174:246,ox=(W-cw)/2,oy=(H-ch)/2,gray=$('tone').value;let s=[],note='',count='',last={};
+function renderList(){const q=$('search').value.trim();$('templates').innerHTML=notebookCatalog.filter(t=>(category==='すべて'||t.cat===category||t.also===category)&&(!q||(t.name+t.cat).includes(q))).map(t=>`<button data-id="${t.id}" class="${t.id===($('paper').value==='B4-mix'?$('mixLeft').value:active)?'active':''}">${t.name}<small>${t.id==='gen400'?'B4は10mm角・行間4.5mm':t.id==='gen200'?'10mm角・行間4.5mm':t.cell?t.cell+'mm・寸法固定':t.cat}</small></button>`).join('')||'<p>見つかりませんでした</p>';document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>selectTemplate(b.dataset.id))}
+function makeSheet(t,mode){const paper=mode.startsWith('B4')?'B4':mode.startsWith('B5')?'B5':'A4',manuscript400=t.id==='gen400',fullManuscript=manuscript400&&paper==='B4',kana=kanaTemplates.has(t.id),twoUp=paper==='B4'&&!manuscript400,duplex=mode.endsWith('-duplex'), wide=mode==='A4-wide', landscape=manuscript400||['m6','m7'].includes(t.id),pw=paper==='A4'?210:paper==='B4'&&!twoUp?257:182,ph=paper==='A4'?297:paper==='B4'&&!twoUp?364:257,W=landscape?ph:pw,H=landscape?pw:ph,cw=wide||fullManuscript?W-16:landscape?246:174,ch=wide||fullManuscript?H-16:landscape?174:246,ox=(W-cw)/2,oy=(H-ch)/2,gray=$('tone').value;let s=[],note='',count='',last={};
 const regions=[],fields=[];
 const region=(x,y,cols,rows,cell,pitch=cell)=>regions.push({x,y,cols,rows,cell,pitch,vertical:['国語','漢字','原稿用紙'].includes(t.cat),manuscript:t.kind==='manuscript'});
 const line=(x1,y1,x2,y2,dash=false)=>s.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${dash?'stroke-dasharray="1.1 1.1"':''}/>`),rect=(x,y,w,h)=>s.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`),txt=(x,y,str,size=3.1)=>s.push(`<text x="${x}" y="${y}" font-size="${size}" fill="#666" stroke="none">${esc(str)}</text>`);
@@ -40,7 +42,7 @@ if($('title').value&&t.kind!=='graphWorksheet')txt(x,oy+(manuscript400?7:9),$('t
 if(t.kind==='grid'){let cols=(wide||!t.cols)?Math.floor(w/t.cell):t.cols,rows=t.rows||Math.floor(h/t.cell);grid(x+(w-cols*t.cell)/2,wide?y+(h-rows*t.cell)/2:y,cols,rows,t.cell,$('guide').checked&&t.cell>=10);count=`１マス ${t.cell}mm ／ 横${cols} × 縦${rows}（${cols*rows}マス）`;if(cols*t.cell>w||rows*t.cell>h)note='この規格は収まりません。寸法・マス数は変更していません。';last={cell:t.cell,cols,rows,gridWidth:cols*t.cell,gridHeight:rows*t.cell}}
 else if(t.kind==='kanji'){const {cell,cols,rows,ruby}=t,gw=cols*(cell+ruby),gh=rows*cell,gx=x+(w-gw)/2,gy=wide?y+(h-gh)/2:y;region(gx,gy,cols,rows,cell,cell+ruby);fields.push({kind:"ruby",x:gx,y:gy,cols,rows,cell,ruby});for(let c=0;c<cols;c++){const cx=gx+c*(cell+ruby);grid(cx,gy,1,rows,cell,$('guide').checked,0,false);rect(cx+cell,gy,ruby,gh);for(let r=1;r<rows;r++)line(cx+cell,gy+r*cell,cx+cell+ruby,gy+r*cell);}count=`${cols*rows}字 ／ 漢字 ${cell}mm角 ／ 横${cols} × 縦${rows} ／ 右に読み仮名欄`;last={cell,cols,rows,ruby,gridWidth:gw,gridHeight:gh};if(gw>w||gh>h)note='この規格は収まりません。寸法・マス数は変更していません。';}
 else if(manuscript400){
-  const {cell,cols,rows}=t,ruby=3,gutter=10,halfCols=cols/2,pitch=cell+ruby,panelW=halfCols*pitch,gw=panelW*2+gutter,gh=rows*cell,gx=x+(w-gw)/2,gy=wide?y+(h-gh)/2:y;
+  const {cols,rows}=t,{cell,ruby}=fullManuscript?manuscriptStandard:t,gutter=10,halfCols=cols/2,pitch=cell+ruby,panelW=halfCols*pitch,gw=panelW*2+gutter,gh=rows*cell,gx=x+(w-gw)/2,gy=wide||fullManuscript?y+(h-gh)/2:y;
   txt(gx,gy-3,'No.',2.8);line(gx+5,gy-2.8,gx+24,gy-2.8);
   s.push(`<rect data-manuscript-frame="" x="${gx-.6}" y="${gy-.6}" width="${gw+1.2}" height="${gh+1.2}" fill="none" stroke-width=".36"/>`);
   for(const [index,start] of [gx,gx+panelW+gutter].entries()){
@@ -59,11 +61,24 @@ else if(manuscript400){
   for(const [cy,dir] of [[gy+gh*.22,1],[gy+gh*.78,-1]]){
     s.push(`<path data-fold-marker="" d="M ${mid-2.6} ${cy-dir*1.1} H ${mid+2.6} L ${mid} ${cy+dir*1.4} Z" fill="${gray}" stroke="none"/>`);
   }
-  count=`400字 ／ １マス ${cell}mm ／ 左右200字ずつ ／ 読み仮名欄つき`;
+  count=`400字 ／ １マス ${cell}mm ／ 左右200字ずつ ／ 行間${ruby}mm（読み仮名欄）`;
   last={cell,cols,rows,ruby,gutter,halfCols,gridWidth:gw,gridHeight:gh};
   if(gw+1.2>w||gh+1.2>h+1.2)note='この規格は収まりません。寸法・マス数は変更していません。';
 }
-else if(t.kind==='manuscript'){const {cell,cols,rows}=t;grid(x+(w-cols*cell)/2,wide?y+(h-rows*cell)/2:y,cols,rows,cell);count=`${cols*rows}字 ／ １マス ${cell}mm ／ 横${cols}×縦${rows}`;last={cell,cols,rows,gridWidth:cols*cell,gridHeight:rows*cell};if(cols*cell>w||rows*cell>h)note='この規格は収まりません。寸法・マス数は変更していません。';}
+else if(t.kind==='manuscript'){
+  const {cell,cols,rows,ruby}=t,pitch=cell+ruby,gw=cols*pitch,gh=rows*cell,gx=x+(w-gw)/2,gy=wide?y+(h-gh)/2:y;
+  region(gx,gy,cols,rows,cell,pitch);
+  s.push('<g data-manuscript-half="single">');
+  for(let col=0;col<cols;col++){
+    const cx=gx+col*pitch;
+    grid(cx,gy,1,rows,cell,false,0,false);
+  }
+  line(gx+gw,gy,gx+gw,gy+gh);line(gx,gy,gx+gw,gy);line(gx,gy+gh,gx+gw,gy+gh);
+  s.push('</g>');
+  count=`${cols*rows}字 ／ １マス ${cell}mm ／ 横${cols}×縦${rows} ／ 行間${ruby}mm`;
+  last={cell,cols,rows,ruby,gridWidth:gw,gridHeight:gh};
+  if(gw>w||gh>h)note='この規格は収まりません。寸法・マス数は変更していません。';
+}
 else if(t.kind==='columnMath'){
   const cell=t.cell,blockW=cell*4,blockH=cell*3,gapX=(w-blockW*2)/3,gapY=9,n=8;
   for(let i=0;i<n;i++){
@@ -154,11 +169,11 @@ else if(t.kind==='flow'){let ph=(h-24)/3;for(let i=0;i<3;i++){panel(x,y+i*(ph+12
 else if(t.kind==='mind'){let cx=x+w/2,cy=y+h/2;[[x+23,y+25],[x+w-23,y+25],[x+23,y+h-25],[x+w-23,y+h-25]].forEach(([px,py])=>{line(cx,cy,px,py);s.push(`<ellipse cx="${px}" cy="${py}" rx="23" ry="19" fill="white"/>`)});s.push(`<ellipse cx="${cx}" cy="${cy}" rx="28" ry="20" fill="white"/>`)}
 if($('marks').checked){[[ox,oy,1,1],[ox+cw,oy,-1,1],[ox,oy+ch,1,-1],[ox+cw,oy+ch,-1,-1]].forEach(([cx,cy,dx,dy])=>{line(cx-2*dx,cy,cx+3*dx,cy);line(cx,cy-2*dy,cx,cy+3*dy)})}line(ox+7,oy+ch-2,ox+57,oy+ch-2);line(ox+7,oy+ch-3,ox+7,oy+ch-3);line(ox+57,oy+ch-3,ox+57,oy+ch-3);txt(ox+60,oy+ch-1,'50mm',2.3);
 const art=`<g stroke="${gray}" stroke-width="0.18" font-family="sans-serif">${s.join('')}</g>`;
-return {t,art,regions,fields,last,paper,manuscript400,kana,twoUp,duplex,wide,landscape,W,H,cw,ch,note,count};}
+return {t,art,regions,fields,last,paper,manuscript400,fullManuscript,kana,twoUp,duplex,wide,landscape,W,H,cw,ch,note,count};}
 function render(){
 const mode=$('paper').value,mixed=mode==='B4-mix';
 const panes=mixed?[makeSheet(template($('mixLeft').value)||template('brushMath'),'B5'),makeSheet(template($('mixRight').value)||template('graph5'),'B5')]:[];
-const {t,art,regions,fields,last,paper,manuscript400,kana,twoUp,duplex,wide,landscape,W,H,cw,ch,note,count}=mixed?panes[0]:makeSheet(template(active),mode);
+const {t,art,regions,fields,last,paper,manuscript400,fullManuscript,kana,twoUp,duplex,wide,landscape,W,H,cw,ch,note,count}=mixed?panes[0]:makeSheet(template(active),mode);
 $('mixControls').hidden=!mixed;
 $('rotatedInfo').hidden=!mixed||!panes.some(p=>p.landscape);
 const pageW=mixed?364:twoUp?(landscape?257:364):W,pageH=mixed?257:twoUp?(landscape?364:257):H;
@@ -175,9 +190,9 @@ $('printStyle').textContent=`@page{size:${pageW}mm ${pageH}mm;margin:0}.print-pa
 $('nameLabel').textContent=!mixed&&kana?'なまえ（任意）':'名前（任意）';
 $('paperB4').textContent=manuscript400?'B4・横1面（400字）':'B4・2面（片面にB5を2つ）';
 $('paperB4Duplex').textContent=manuscript400?'B4・両面（横1面ずつ）':'B4・両面2面（表裏2面ずつ）';
-$('current').textContent=mixed?'B4・左右ちがうノート':t.name;$('meta').textContent=mixed?`B4・横 ／ 左：${panes[0].t.name} ／ 右：${panes[1].t.name}`:`${paper}・${orientation} ／ ${twoUp?'B5等倍2面':'1面'}${duplex?'・両面':''} ／ ${wide?'余白ひかえめ':'1面の切り取り'}${cw}×${ch}mm${count?' ／ '+count:''}`;
+$('current').textContent=mixed?'B4・左右ちがうノート':t.name;$('meta').textContent=mixed?`B4・横 ／ 左：${panes[0].t.name} ／ 右：${panes[1].t.name}`:`${paper}・${orientation} ／ ${twoUp?'B5等倍2面':'1面'}${duplex?'・両面':''} ／ ${fullManuscript?'用紙全体に配置':(wide?'余白ひかえめ':'1面の切り取り')+cw+'×'+ch+'mm'}${count?' ／ '+count:''}`;
 const issue=mixed?(panes.find(p=>p.note)?.note||''):note;
-$('adjust').textContent=issue||(mixed?'B5を左右に等倍で配置。横向きの用紙は90°回転します。':(wide?'マスの大きさはそのまま、広く書けるように配置します。漢字・原稿用紙の字数と連絡帳の行数・日数は変えません。':'罫線の寸法を保ったまま印刷します。表示画面の縮尺と印刷実寸は異なります。'));$('print').disabled=issue.includes('収まりません');
+$('adjust').textContent=issue||(mixed?'B5を左右に等倍で配置。横向きの用紙は90°回転します。':fullManuscript?'市販のB4原稿用紙を参考に、10mm角・行間4.5mmで左右200字ずつ配置します。記入欄は300×200mm（中央の間隔10mmを含む）です。':t.id==='gen200'?'10mm角のマスを10行×20字で配置。縦書きの行と行の間に4.5mmの空きを設けています。':(wide?'マスの大きさはそのまま、広く書けるように配置します。漢字・原稿用紙の字数と連絡帳の行数・日数は変えません。':'罫線の寸法を保ったまま印刷します。表示画面の縮尺と印刷実寸は異なります。'));$('print').disabled=issue.includes('収まりません');
 $('pageGuide').textContent=mixed?'B4横1枚にB5が2面。印刷画面の「1枚あたりのページ数」は1にしてください。':`プレビューは${duplex?'表面（裏面も同じ内容）':'印刷する1ページ'}。出力${pageCount}ページ → ${duplex?'両面印刷で':'片面印刷で'}用紙1枚、${positions.length*pageCount}面分。${twoUp?'アプリで2面配置済みです。印刷画面の「1枚あたりのページ数」は必ず1にしてください。':''}`;
 $('printNotice').textContent=`印刷画面：JIS ${mixed?'B4':paper}・${orientation}向き・倍率100%（実際のサイズ）・1枚あたり1ページ・余白なし・ヘッダーとフッターなし。${duplex?`「両面印刷・${binding}」を設定してください（左右にめくる想定）。アプリではプリンターの両面設定を自動変更できません。`:'「片面印刷」を選んでください。'}実機印刷は未確認です。まず1枚試し刷りし、表裏の向きと50mm目盛りを確認してください。`;
 const backgroundRegions=mixed
