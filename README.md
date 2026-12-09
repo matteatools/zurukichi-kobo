@@ -2,7 +2,16 @@
 
 GitHub Pages で公開する静的サイトです。このフォルダーの `index.html` がサイトのトップページです。
 
-## 今回の更新（2026-12-07）
+## 今回の更新（2026-12-09）
+
+- タイマー・プリンター・ノート・チーム・ルーレットの専用アイコンを作成。Web版と配布版のタブにも表示します。
+- 5アプリを1つの「ズル吉工房」フォルダーにまとめたZIPを追加。トップページからダウンロードできます。
+- Windows版は専用アイコンを組み込んだEXEです。保存した時点でアイコンが付き、そのままダブルクリックで開けます。
+- まとめ版ZIPは、展開した「ズル吉工房」フォルダーに5つのEXEが並びます。利用者によるアイコン作成やショートカットの設定は不要です。
+- 各EXEはアプリの全データを同梱。単独で持ち運べます。起動時に内部データを自動準備し、EdgeまたはChromeで開きます。
+- Windows版には配布元の電子署名がありません。Windowsの警告や学校の端末制限で実行できない場合は、従来のWeb版・HTML版を利用できます。Chromebook・MacではEXEは使えません。
+
+## 前回の更新（2026-12-07）
 
 - さっとノートのB4・400字原稿用紙を、市販品を参考に10mm角・行間4.5mmへ変更。記入欄を300×200mmに広げました。
 - 200字原稿用紙にも4.5mmの行間を追加。A4でも10mm角・20字×10行を保ちます。
@@ -61,8 +70,10 @@ GitHub Pages の公開元は従来の `main` / リポジトリ直下を使いま
 | `satto-pair/` | さっとチーム・結果表示 |
 | `satto-roulette/` | さっとルーレット・ビンゴ |
 | `keisan/` | 計算プリント（既存ファイルを保持） |
-| `downloads/` | サイトから配布する最新版のHTML・ZIP |
-| `scripts/` | 配布ファイルの再生成スクリプト |
+| `downloads/` | サイトから配布する最新版のEXE・HTML・ZIP |
+| `scripts/` | 配布ファイル・アイコンの再生成と検証 |
+| `offline/` | Windows版の起動処理・アプリ定義・実行権限の定義 |
+| `assets/app-icons/` | 各アプリのSVG・ICOアイコン |
 | `AUDIO-CREDITS.md` | タイマー音源の出典 |
 | `.local/` | ローカル確認用。Git・アップロードの対象外 |
 
@@ -73,28 +84,42 @@ GitHub Pages の公開元は従来の `main` / リポジトリ直下を使いま
 
 | アプリ | 配布ファイル | 保存後に開くもの |
 | --- | --- | --- |
-| タイマー | `downloads/timer-offline.html` | HTMLをそのまま開く |
-| ぴったりプリント | `downloads/pittari-print-offline.zip` | 展開後の `pittari-print/index.html` |
-| さっとノート | `downloads/satto-note-offline.zip` | 展開後の `satto-note/index.html` |
-| さっとチーム | `downloads/satto-team-offline.zip` | 展開後の `satto-pair/index.html` |
-| さっとルーレット | `downloads/satto-roulette-offline.zip` | 展開後の `satto-roulette/index.html` |
+| Windows版5アプリ一式 | `downloads/zurukichi-kobo-offline.zip` | 展開した「ズル吉工房」内の各EXE |
+| タイマー | `downloads/timer-windows.exe` | サイトから保存すると「タイマー.exe」 |
+| ぴったりプリント | `downloads/pittari-print-windows.exe` | サイトから保存すると「ぴったりプリント.exe」 |
+| さっとノート | `downloads/satto-note-windows.exe` | サイトから保存すると「さっとノート.exe」 |
+| さっとチーム | `downloads/satto-team-windows.exe` | サイトから保存すると「さっとチーム.exe」 |
+| さっとルーレット | `downloads/satto-roulette-windows.exe` | サイトから保存すると「さっとルーレット.exe」 |
+| タイマー（HTML版） | `downloads/timer-offline.html` | HTMLをそのまま開く |
+| ぴったりプリント（HTML版） | `downloads/pittari-print-offline.zip` | 展開後の `pittari-print/index.html` |
+| さっとノート（HTML版） | `downloads/satto-note-offline.zip` | 展開後の `satto-note/index.html` |
+| さっとチーム（HTML版） | `downloads/satto-team-offline.zip` | 展開後の `satto-pair/index.html` |
+| さっとルーレット（HTML版） | `downloads/satto-roulette-offline.zip` | 展開後の `satto-roulette/index.html` |
 
-PCのChrome・Edge向けです。ZIPは「すべて展開」し、フォルダーごと保管してください。
-Web版とダウンロード版の設定は共有されません。ファイルの移動・ブラウザーの変更・保存制限で設定を引き継げない場合があります。
+PCのChrome・Edge向けです。Windows版EXEは.NET Framework 4.5以降があるWindows向けです。ZIPは「すべて展開」してください。HTML版はフォルダーごと保管します。旧リンク互換用の `timer-offline.zip` にはタイマーのHTMLを同梱しています。
+Windows版は `%LOCALAPPDATA%\ZurukichiKobo\Apps\<アプリID>` に内部データを自動展開し、変更があるファイルだけを更新します。EXEの保存場所を変えてもこの場所は変わりません。インストーラー・管理者権限・関連付け変更・外部からのコード取得は不要です。
+Web版・HTML版・Windows版の設定は自動移行しません。ブラウザーの変更や保存制限で設定を引き継げない場合があります。
 ノート用フォント、PDF用ライブラリとライセンス、タイマーの音・投影画面を同梱しています。
 
 ## アプリを変更したら
 
-Node.js と PowerShell を使い、このフォルダーで次を実行します。
+Windows上のNode.js・Windows PowerShell・.NET FrameworkのC#コンパイラーを使い、このフォルダーで次を実行します。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-downloads.ps1
 ```
 
 このコマンドの実行時だけスクリプトを許可し、端末の実行ポリシーは変更しません。
-5つのダウンロード版を再生成し、旧名の4ファイルを削除します。
+5つのEXE、6つのZIP（HTML版5つ・Windowsまとめ版）、タイマー単体HTMLを再生成し、旧名の4ファイルを削除します。ビルドの中間ファイルはアップロード対象外の `.local/windows-build/` に置きます。
+アイコンの形は `scripts/app-icons.json`、アプリ名や説明は `offline/apps.json` で管理します。
 配布対象を限定し、テスト・作業ファイル・利用者の保存データは含めません。
 Web版の変更と `downloads/` の更新を一緒にアップロードしてください。
+
+Windows版の組み込みアイコン・同梱データ・自動展開・再起動時の更新・ブラウザー起動先・まとめ版の内容を確認するには：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-downloads.ps1
+```
 
 既存の自動テストは次で実行できます。
 

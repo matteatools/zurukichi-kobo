@@ -10,6 +10,7 @@ $downloadPath = Join-Path $SiteRoot 'downloads'
 [IO.Directory]::CreateDirectory($downloadPath) | Out-Null
 $utf8 = New-Object Text.UTF8Encoding($false)
 Add-Type -AssemblyName System.IO.Compression
+& (Join-Path $PSScriptRoot 'build-app-icons.ps1') -SiteRoot $SiteRoot
 
 function Replace-Required([string]$text, [string]$before, [string]$after) {
   if (!$text.Contains($before)) { throw "Expected source was not found: $before" }
@@ -86,6 +87,7 @@ Get-ChildItem -LiteralPath (Join-Path $printRoot 'vendor') -Recurse -File | Sort
 
 & node (Join-Path $PSScriptRoot 'build-timer.mjs') $SiteRoot
 if ($LASTEXITCODE -ne 0) { throw 'Timer download build failed.' }
+. (Join-Path $PSScriptRoot 'build-launchers.ps1')
 Write-Package 'pittari-print-offline.zip' $printEntries
 Write-Package 'satto-note-offline.zip' $noteEntries
 Write-Package 'satto-team-offline.zip' $teamEntries

@@ -1,0 +1,42 @@
+[
+  {
+    "Id": "timer",
+    "Name": "タイマー",
+    "Folder": "timer",
+    "Description": "授業や活動の時間を、見やすく表示。",
+    "Icon": "timer",
+    "Download": "timer-windows.exe"
+  },
+  {
+    "Id": "print",
+    "Name": "ぴったりプリント",
+    "Folder": "pittari-print",
+    "Description": "文字・画像・PDFを、大きく印刷。",
+    "Icon": "print",
+    "Download": "pittari-print-windows.exe"
+  },
+  {
+    "Id": "note",
+    "Name": "さっとノート",
+    "Folder": "satto-note",
+    "Description": "ノート用紙や原稿用紙、授業の見本に。",
+    "Icon": "note",
+    "Download": "satto-note-windows.exe"
+  },
+  {
+    "Id": "team",
+    "Name": "さっとチーム",
+    "Folder": "satto-pair",
+    "Description": "人数を選んで、チームをつくる。",
+    "Icon": "team",
+    "Download": "satto-team-windows.exe"
+  },
+  {
+    "Id": "roulette",
+    "Name": "さっとルーレット",
+    "Folder": "satto-roulette",
+    "Description": "順番決めや抽選、ビンゴに。",
+    "Icon": "roulette",
+    "Download": "satto-roulette-windows.exe"
+  }
+]

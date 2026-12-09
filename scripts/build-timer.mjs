@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(process.argv[2] || fileURLToPath(new URL('..', import.meta.url)));
 const read = name => fs.readFileSync(path.join(root, 'timer', name), 'utf8');
+const iconUri = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(root, 'assets/app-icons/timer.svg')).toString('base64');
+const inlineIcon = html => html.replaceAll('../assets/app-icons/timer.svg', iconUri);
 function replaceRequired(text, before, after) {
   if (!text.includes(before)) throw new Error(`Expected timer source was not found: ${before}`);
   return text.replaceAll(before, after);
@@ -23,7 +25,7 @@ let projectionScript = stripExports(read('projection.js'));
 projectionScript = replaceRequired(projectionScript, 'event.origin===origin',
   "(event.origin===origin||(['null','file://'].includes(origin)&&['null','file://'].includes(event.origin)))");
 projectionScript = replaceRequired(projectionScript, ',location.origin)', ",'*')");
-let projectionHtml = replaceRequired(read('projection.html'), '<link rel="stylesheet" href="style.css">', `<style>${css}</style>`);
+let projectionHtml = replaceRequired(inlineIcon(read('projection.html')), '<link rel="stylesheet" href="style.css">', `<style>${css}</style>`);
 projectionHtml = replaceRequired(projectionHtml, '<script type="module" src="projection.js"></script>', inlineScript(projectionScript));
 
 let controller = stripExports(read('projection-controller.js'));
@@ -39,11 +41,11 @@ let app = read('app.js').replace(/^import\{([^}]+)\}from'\.\/(engine|milestones)
 if (/^import\b/m.test(app)) throw new Error('Unbundled timer import');
 const script = [bundleModule('engine', 'engine.js'), bundleModule('milestones', 'milestones.js'),
   `(()=>{\n${app}\n})();`, `(()=>{\n${controller}\n})();`].join('\n');
-let html = replaceRequired(read('index.html'), '<title>タイマー</title>', '<title>タイマー — オフライン版</title>');
+let html = replaceRequired(inlineIcon(read('index.html')), '<title>タイマー</title>', '<title>タイマー — オフライン版</title>');
 html = html.replace(/<link rel="stylesheet" href="style\.css[^\"]*">/, () => `<style>${css}</style>`);
 html = html.replace(/<script type="module" src="app\.js[^\"]*"><\/script>/, () => inlineScript(script));
 html = replaceRequired(html, '<script type="module" src="projection-controller.js"></script>', '');
-if (/<script[^>]+src=|<link[^>]+href=/i.test(html)) throw new Error('External timer dependency remains');
+if (/<script[^>]+src=|<link[^>]+href=["'](?!data:)/i.test(html)) throw new Error('External timer dependency remains');
 const target = path.join(root, 'downloads', 'timer-offline.html');
 fs.mkdirSync(path.dirname(target), { recursive: true });
 fs.writeFileSync(`${target}.tmp`, html);
