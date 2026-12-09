@@ -4,13 +4,14 @@ GitHub Pages で公開する静的サイトです。このフォルダーの `in
 
 ## 今回の更新（2026-12-09）
 
+- トップの「まとめて保存」案内とまとめ版ZIPを削除しました。おとデッキを含む各アプリを個別にダウンロードする構成です。まとめ版の生成処理も削除しています。
+- 公開元に旧 `downloads/zurukichi-kobo-offline.zip` がある場合は、今回の削除も反映してください。
+
 - 音楽編集アプリ「おとデッキ」をトップと紹介ページに追加。曲を切る・つなぐ・繰り返す編集、WAV・MP3保存、Web版限定の歌声分離を案内しています。
-- `downloads/oto-deck-windows.exe` と `downloads/oto-deck-offline.zip` を新規作成。おとデッキの既存アイコンを使い、まとめ版にも追加しました。
+- `downloads/oto-deck-windows.exe` と `downloads/oto-deck-offline.zip` を新規作成。おとデッキの既存アイコンを使っています。
 - `oto-deck/separate/` のモデル・実行ライブラリ・ライセンスをそのまま保持。分離モデル4分割分のサイズとSHA-256を確認しています。歌声分離はWeb版のみで、ダウンロード版に大きなモデルは含めません。
 - タイマー・プリンター・ノート・チーム・ルーレットの専用アイコンを作成。Web版と配布版のタブにも表示します。
-- 6アプリを1つの「ズル吉工房」フォルダーにまとめたZIPを用意。トップページからダウンロードできます。
 - Windows版は専用アイコンを組み込んだEXEです。保存した時点でアイコンが付き、そのままダブルクリックで開けます。
-- まとめ版ZIPは、展開した「ズル吉工房」フォルダーに6つのEXEが並びます。利用者によるアイコン作成やショートカットの設定は不要です。
 - 各EXEはオフライン機能に必要なデータを同梱。単独で持ち運べます。起動時に内部データを自動準備し、EdgeまたはChromeで開きます。
 - Windows版には配布元の電子署名がありません。Windowsの警告や学校の端末制限で実行できない場合は、従来のWeb版・HTML版を利用できます。Chromebook・MacではEXEは使えません。
 
@@ -92,7 +93,6 @@ GitHub Pages の公開元は従来の `main` / リポジトリ直下を使いま
 
 | アプリ | 配布ファイル | 保存後に開くもの |
 | --- | --- | --- |
-| Windows版6アプリ一式 | `downloads/zurukichi-kobo-offline.zip` | 展開した「ズル吉工房」内の各EXE |
 | タイマー | `downloads/timer-windows.exe` | サイトから保存すると「タイマー.exe」 |
 | ぴったりプリント | `downloads/pittari-print-windows.exe` | サイトから保存すると「ぴったりプリント.exe」 |
 | さっとノート | `downloads/satto-note-windows.exe` | サイトから保存すると「さっとノート.exe」 |
@@ -120,12 +120,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-downloads.ps
 ```
 
 このコマンドの実行時だけスクリプトを許可し、端末の実行ポリシーは変更しません。
-6つのEXE、7つのZIP（HTML版6つ・Windowsまとめ版）、タイマー単体HTMLを再生成し、旧名の4ファイルを削除します。ビルドの中間ファイルはアップロード対象外の `.local/windows-build/` に置きます。
+6つのEXE、6つの個別HTML版ZIP、タイマー単体HTMLを再生成し、旧名の4ファイルを削除します。ビルドの中間ファイルはアップロード対象外の `.local/windows-build/` に置きます。
 アイコンの形は `scripts/app-icons.json`、アプリ名や説明は `offline/apps.json` で管理します。
 配布対象を限定し、テスト・作業ファイル・利用者の保存データは含めません。
 Web版の変更と `downloads/` の更新を一緒にアップロードしてください。
 
-Windows版の組み込みアイコン・同梱データ・自動展開・再起動時の更新・ブラウザー起動先・まとめ版の内容を確認するには：
+Windows版の組み込みアイコン・同梱データ・自動展開・再起動時の更新・ブラウザー起動先を確認するには：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-downloads.ps1
@@ -144,7 +144,7 @@ node --test timer/tests/*.test.mjs satto-pair/tests/*.test.js satto-note/tests/*
 ### 今回の確認範囲
 
 - トップ→紹介ページ→おとデッキ編集画面の遷移と表示、起動時のJavaScriptエラーなしを確認。
-- 6アプリのEXEアイコン・同梱ファイル・自動展開・更新、まとめ版ZIPと個別版の一致、ダウンロードリンクを確認。
+- 6アプリのEXEアイコン・同梱ファイル・自動展開・更新、ダウンロードリンクを確認。
 - おとデッキの編集範囲・繰り返し・曲間の無音・速さ変更・WAVヘッダー・MP3エンコードをプログラムから確認。分離モデルのSHA-256とWASMの形式も確認。
 - 既存の自動テスト62件はすべて成功。
 - おとデッキの画面でWAVを読み込み、2秒の音源の0.25〜1.25秒を切り取ってWAV・MP3を保存。WAVは44.1kHz・16bit・ステレオ・1秒で、元音源の該当部分とサンプル単位で一致。MP3は192kbpsで、アプリへの再読み込みと再生も成功しました。

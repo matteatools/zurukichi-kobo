@@ -86,16 +86,6 @@ try {
     Assert ($sig.Status -eq 'NotSigned') 'Signing status changed: update download information'
     Write-Output ('Verified EXE icon, payload, extraction, update and browser target: '+$app.Name)
   }
-  $bundle=[IO.Compression.ZipFile]::OpenRead((Join-Path $SiteRoot 'downloads/zurukichi-kobo-offline.zip'))
-  try {
-    Assert ($bundle.Entries.Count -eq $apps.Count+1) 'Bundle must contain only the catalog EXEs and the readme'
-    foreach ($app in $apps) {
-      $entry=$bundle.GetEntry('ズル吉工房/'+$app.Name+'.exe')
-      Assert ($null -ne $entry) ('Bundle missing app: '+$app.Name)
-      Assert ((Hash (Entry-Bytes $entry)) -eq (Hash ([IO.File]::ReadAllBytes((Join-Path $SiteRoot ('downloads/'+$app.Download)))))) 'Bundle EXE differs from individual download'
-    }
-    Assert ($null -ne $bundle.GetEntry('ズル吉工房/はじめに.txt')) 'Bundle readme missing'
-  } finally { $bundle.Dispose() }
   foreach ($page in @('index.html','timer-intro/index.html','pittari-print-intro/index.html','oto-deck-intro/index.html','oto-deck/index.html')) {
     $html=[IO.File]::ReadAllText((Join-Path $SiteRoot $page))
     Assert ($html -notmatch 'アイコンを作る|アプリ一覧\.html') ('Obsolete setup instructions: '+$page)
@@ -104,7 +94,7 @@ try {
       Assert (Test-Path -LiteralPath $target) ('Broken download: '+$target)
     }
   }
-  Write-Output 'Verified bundle contents, download links and removal of setup steps.'
+  Write-Output 'Verified individual download links and removal of setup steps.'
 } finally {
   $allowed=[IO.Path]::GetFullPath((Join-Path $SiteRoot '.local'))+[IO.Path]::DirectorySeparatorChar
   $resolved=[IO.Path]::GetFullPath($testRoot)

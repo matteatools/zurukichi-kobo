@@ -40,7 +40,6 @@ $allEntries=@{
   'timer'=$timerEntries; 'pittari-print'=$printEntries; 'satto-note'=$noteEntries
   'satto-pair'=$teamEntries; 'satto-roulette'=$rouletteEntries; 'oto-deck'=$audioEntries
 }
-$suiteEntries=[ordered]@{}
 foreach ($app in $appCatalog) {
   $entries=$allEntries[$app.Folder]
   if (!$entries) { throw "Missing offline files: $($app.Folder)" }
@@ -68,32 +67,6 @@ foreach ($app in $appCatalog) {
   if ($LASTEXITCODE -ne 0) { throw "Windows app build failed: $($app.Name)" }
   $bytes=[IO.File]::ReadAllBytes($binary)
   [IO.File]::WriteAllBytes((Join-Path $downloadPath $app.Download),$bytes)
-  $suiteEntries["ズル吉工房/$($app.Name).exe"]=$bytes
   Write-Output "$($app.Download) ($($bytes.Length) bytes)"
 }
-$help=@"
-ズル吉工房｜Windows用アプリ
-
-1. ZIPを右クリックして「すべて展開」します。
-2. 「ズル吉工房」フォルダーの、使いたいアプリのアイコンをダブルクリックします。
-
-アイコンはアプリに組み込み済みです。準備操作やインストーラーはありません。
-個別にダウンロードしたEXEも、保存したらそのまま開けます。
-$($appCatalog.Count)つのEXEはそれぞれ単独で動き、好きなフォルダーに置いて使えます。
-起動すると同梱データを自動準備し、EdgeまたはChromeでアプリを開きます。
-必要なデータは同梱しているため、使用中のネット接続は不要です。
-おとデッキの「歌声を分ける」はWeb版限定です。Windows版・HTML版では
-曲を切る・つなぐ・繰り返す編集と、WAV・MP3の保存を使えます。
-
-このWindows版には配布元の電子署名がありません。Windowsや学校のパソコンの
-設定により、ダウンロード・起動時に警告が表示されたり実行できなかったりする場合があります。
-実行できない環境では、サイトの「ブラウザーで使う」またはHTML版をご利用ください。
-
-更新するときは最新版のEXEを保存し直してください。
-Web版・以前のHTML版の設定は自動移行しません。
-Windows版の内部データは %LOCALAPPDATA%\ZurukichiKobo\Apps に保存します。
-アプリの保存場所を移動しても、内部データの場所は変わりません。
-"@
-$suiteEntries['ズル吉工房/はじめに.txt']=$utf8.GetBytes($help)
 Write-Package 'timer-offline.zip' $timerEntries
-Write-Package 'zurukichi-kobo-offline.zip' $suiteEntries
