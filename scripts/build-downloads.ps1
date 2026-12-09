@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$SiteRoot = (Split-Path -Parent $PSScriptRoot),
   [string]$TeamSource = ''
 )
@@ -85,6 +85,13 @@ Get-ChildItem -LiteralPath (Join-Path $printRoot 'vendor') -Recurse -File | Sort
   $printEntries["pittari-print/$relative"] = [IO.File]::ReadAllBytes($_.FullName)
 }
 
+# Audio editing works from file://. Vocal separation uses a module worker and
+# remains Web-only; omit the large model/runtime from both offline formats.
+$audioEntries = [ordered]@{}
+foreach ($name in @('index.html','style.css','app.js','engine.js','rhythm.js','master.js','lame.js','lame-source.js','mark.svg','otodeck.ico','使い方.md','MP3-LICENSE.txt','LGPL-3-LAME.txt','GPL-3-LAME.txt')) {
+  $audioEntries["oto-deck/$name"] = [IO.File]::ReadAllBytes((Join-Path $SiteRoot "oto-deck/$name"))
+}
+
 & node (Join-Path $PSScriptRoot 'build-timer.mjs') $SiteRoot
 if ($LASTEXITCODE -ne 0) { throw 'Timer download build failed.' }
 . (Join-Path $PSScriptRoot 'build-launchers.ps1')
@@ -92,6 +99,7 @@ Write-Package 'pittari-print-offline.zip' $printEntries
 Write-Package 'satto-note-offline.zip' $noteEntries
 Write-Package 'satto-team-offline.zip' $teamEntries
 Write-Package 'satto-roulette-offline.zip' $rouletteEntries
+Write-Package 'oto-deck-offline.zip' $audioEntries
 
 # Remove only the four superseded downloads after all replacements are ready.
 foreach ($name in @('zurukichi-timer-offline.html','zurukichi-pittari-print-offline.zip','zurukichi-satto-note-offline.zip','zurukichi-satto-team-offline.zip')) {

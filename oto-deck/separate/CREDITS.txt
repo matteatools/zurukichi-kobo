@@ -1,0 +1,18 @@
+おとデッキの音源分離
+- Model: Kim_Vocal_2 by KimberleyJensen. Thanks to the Ultimate Vocal Remover
+  developers Anjok07 and aufr33 and KUIELAB / Woosung Choi (MDX-Net).
+  https://github.com/Anjok07/ultimatevocalremovergui#license
+  Official weights: https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx
+  Bytes verified: ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b (SHA-256)
+  The original model is stored in four parts, with no changes to its weights.
+- web-audio-separation 0.3.1 by incidentist (MIT), adapted for same-origin WASM,
+  PCM in a worker, complementary stem gain, and final overlap-add coverage.
+  https://github.com/incidentist/web-audio-separation
+- ONNX Runtime Web 1.29.0 by Microsoft and contributors (MIT).
+  https://github.com/microsoft/onnxruntime
+
+- Kim_Vocal_2 author permission (commercial use of the ONNX model):
+  https://github.com/KimberleyJensen/kmdx-net_music-source-separation/issues/3
+  MIT license and redistribution clarification:
+  https://github.com/KimberleyJensen/Mel-Band-Roformer-Vocal-Model/issues/18
+  See LICENSE-Kim_Vocal_2.txt.

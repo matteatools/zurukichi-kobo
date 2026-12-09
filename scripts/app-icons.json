@@ -24,6 +24,7 @@
     ["pie",32,35,20,30,60,"#80C1AF"],["pie",32,35,20,90,60,"#F2BC58"],
     ["pie",32,35,20,150,60,"#E47A5C"],["pie",32,35,20,210,60,"#80C1AF"],
     ["circle",32,35,5,"#FFFFFF"],["polygon","26,7 38,7 32,21","#173F40"]]},
+  {"id":"audio","svgSource":"oto-deck/mark.svg","icoSource":"oto-deck/otodeck.ico"},
   {"id":"kobo","color":"#BF713D","shapes":[
     ["rect",22,12,20,11,4,"#FFEAC8"],["rect",26,16,12,7,1,"#BF713D"],
     ["rect",10,22,44,31,6,"#FFF5DF"],["rect",10,22,44,13,4,"#F5C580"],

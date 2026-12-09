@@ -38,5 +38,13 @@
     "Description": "順番決めや抽選、ビンゴに。",
     "Icon": "roulette",
     "Download": "satto-roulette-windows.exe"
+  },
+  {
+    "Id": "audio",
+    "Name": "おとデッキ",
+    "Folder": "oto-deck",
+    "Description": "曲を切る・つなぐ・繰り返す、音楽編集に。",
+    "Icon": "audio",
+    "Download": "oto-deck-windows.exe"
   }
 ]

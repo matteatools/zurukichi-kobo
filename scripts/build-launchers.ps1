@@ -36,10 +36,14 @@ function Write-AppPayload($entries, [string]$folder, [string]$destination) {
 }
 function CSharp-String([string]$value) { return '"'+$value.Replace('\','\\').Replace('"','\"')+'"' }
 $timerEntries=[ordered]@{'timer/index.html'=[IO.File]::ReadAllBytes((Join-Path $downloadPath 'timer-offline.html'))}
-$allEntries=@($timerEntries,$printEntries,$noteEntries,$teamEntries,$rouletteEntries)
+$allEntries=@{
+  'timer'=$timerEntries; 'pittari-print'=$printEntries; 'satto-note'=$noteEntries
+  'satto-pair'=$teamEntries; 'satto-roulette'=$rouletteEntries; 'oto-deck'=$audioEntries
+}
 $suiteEntries=[ordered]@{}
-for ($i=0;$i -lt $appCatalog.Count;$i++) {
-  $app=$appCatalog[$i]; $entries=$allEntries[$i]
+foreach ($app in $appCatalog) {
+  $entries=$allEntries[$app.Folder]
+  if (!$entries) { throw "Missing offline files: $($app.Folder)" }
   Embed-AppIcon $entries $app.Folder $app.Icon
   $payload = Join-Path $buildRoot ($app.Id+'.zip')
   Write-AppPayload $entries $app.Folder $payload
@@ -75,9 +79,11 @@ $help=@"
 
 アイコンはアプリに組み込み済みです。準備操作やインストーラーはありません。
 個別にダウンロードしたEXEも、保存したらそのまま開けます。
-5つのEXEはそれぞれ単独で動き、好きなフォルダーに置いて使えます。
+$($appCatalog.Count)つのEXEはそれぞれ単独で動き、好きなフォルダーに置いて使えます。
 起動すると同梱データを自動準備し、EdgeまたはChromeでアプリを開きます。
 必要なデータは同梱しているため、使用中のネット接続は不要です。
+おとデッキの「歌声を分ける」はWeb版限定です。Windows版・HTML版では
+曲を切る・つなぐ・繰り返す編集と、WAV・MP3の保存を使えます。
 
 このWindows版には配布元の電子署名がありません。Windowsや学校のパソコンの
 設定により、ダウンロード・起動時に警告が表示されたり実行できなかったりする場合があります。

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5e9d4"><title>おとデッキ</title><meta name="description" content="聴きながら切って、つなぎを試聴。曲を切る・つなぐ・繰り返す音楽編集ツール。"><link rel="icon" href="../assets/app-icons/audio.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261209-pair-visual"><script defer src="engine.js?v=20261209-vocal-split"></script><script defer src="lame.js"></script><script defer src="rhythm.js?v=20261209-pair-visual"></script><script defer src="master.js?v=20261209-vocal-split"></script><script defer src="app.js?v=20261209-pair-visual"></script></head>
+<body><main>
+<header class="brand"><div class="wordmark"><img src="mark.svg" width="60" height="60" alt=""><div><p>聴いて、整える <span>／</span> 音の道具</p><h1>おとデッキ<span>.</span></h1></div></div><div class="label"><span></span> 端末だけで編集</div></header>
+<div id="alert" class="alert" role="alert" hidden></div>
+<section id="editor" class="deck editingDesk" data-view="cut" data-empty="true">
+<div class="toolbar"><div class="tabrow" id="tabs" aria-label="曲を切り替える" hidden></div><div class="tools"><button id="add" class="button blue compact" type="button">＋ 曲をえらぶ</button><button id="resumeDesk" class="button textbtn compact" type="button" hidden>前回の作業を開く</button><button id="undo" class="button plain compact" disabled>↶ 戻す</button><button id="openSplit" class="button plain compact" type="button" disabled>歌声を分ける</button><button id="new" class="button textbtn compact" disabled>新しく作る</button></div></div>
+<section class="workspace" id="work" aria-label="選択中の曲の波形"><div class="workhead"><div><h2 id="trackName">音源が入っていません</h2></div><div id="lens" class="lens"><span></span><b id="modeLabel">音源を選択</b></div></div>
+<div class="scope" id="dropScope"><div id="emptyWave" class="emptyWave"><p>音源ファイルをここにドロップ</p><p>MP3・WAVなど</p></div><canvas id="wave" aria-label="曲の波形。クリックまたはタップで再生位置を変更"></canvas><div id="ruler" class="ruler"></div></div>
+<div class="timeLine"><div class="sourceClock"><b id="position">0:00.0</b><button id="waveHome" class="button plain compact" type="button" title="原曲の再生位置を 0:00.0 に戻す" disabled>⏮ 先頭へ</button></div><span id="sourceLength"></span><span id="seamLegend" class="seamLegend" role="status" hidden></span></div>
+<div class="transport sourceControls" id="sourceControls" inert><button id="play" class="button blue">▶ 原曲を聴く</button><div class="keyPair" id="rangeKeys">
+ <div class="rangeKey inKey"><button id="in" class="button yellow" type="button">▸ ここから</button>
+  <div id="repeatInControl" class="repeatPosition" hidden>
+   <div class="fineStep"><button id="raLess" type="button" class="fineButton" aria-label="始まりを0.01秒戻す">−</button><label><input id="ra" type="number" min="0" step="any" inputmode="decimal" aria-label="くりかえり範囲の始まり（秒）"> 秒</label><button id="raMore" type="button" class="fineButton" aria-label="始まりを0.01秒進める">＋</button></div>
+   <input id="raBar" type="range" min="0" max="0" step="any" aria-label="くりかえり範囲の始まりのバー">
+  </div>
+ </div>
+ <div class="rangeKey outKey"><button id="out" class="button coral" type="button">ここまで ◂</button>
+  <div id="repeatOutControl" class="repeatPosition" hidden>
+   <div class="fineStep"><button id="rbLess" type="button" class="fineButton" aria-label="終わりを0.01秒戻す">−</button><label><input id="rb" type="number" min="0" step="any" inputmode="decimal" aria-label="くりかえり範囲の終わり（秒）"> 秒</label><button id="rbMore" type="button" class="fineButton" aria-label="終わりを0.01秒進める">＋</button></div>
+   <input id="rbBar" type="range" min="0" max="0" step="any" aria-label="くりかえり範囲の終わりのバー">
+  </div>
+ </div>
+</div></div></section>
+<nav class="modeStrip" id="modeStrip" aria-label="編集の種類" inert>
+<button type="button" id="viewCut" class="button plain" aria-pressed="true" aria-controls="cutPanel">切る</button>
+<button type="button" id="viewJoin" class="button plain" aria-pressed="false" aria-controls="joinPanel">つなぐ</button>
+<button type="button" id="viewRepeat" class="button plain" aria-pressed="false" aria-controls="repeat">繰り返す</button>
+</nav>
+<div class="modeWell" id="modeWell" inert>
+<section id="cutPanel" class="modePanel" aria-label="曲を切る">
+<div class="cuts"><label id="aLabel"><span>始まり</span> <input id="a" type="number" min="0" step=".01" inputmode="decimal"> 秒</label><label id="bLabel"><span>終わり</span> <input id="b" type="number" min="0" step=".01" inputmode="decimal"> 秒</label><button id="clearTrim" class="button textbtn compact">範囲をリセット</button></div>
+<div class="fadeQuick">
+<label>入り方 <select id="fi"><option value="0">すぐ鳴らす</option><option value="1">フェードイン</option></select></label>
+<label>終わり方 <select id="fo"><option value="0">すぐ止める</option><option value="1">フェードアウト</option></select></label>
+<details id="finish" class="popover"><summary>微調整</summary><div class="popCard">
+<div class="finishGrid"><label id="fis" hidden>入りの長さ <input id="fiTime" type="number" min=".01" max="30" step=".01" value="1"> 秒</label>
+<label id="fos" hidden>終わりの長さ <input id="foTime" type="number" min=".01" max="30" step=".01" value="1"> 秒</label>
+<label id="fadeSideWrap" hidden>フェードの位置 <select id="fadeSide" aria-describedby="fadeNote"><option value="outer">指定範囲の外側</option><option value="inner">指定範囲の内側</option></select></label></div>
+<p id="fadeNote" class="sub" role="status" hidden></p><p id="fadeEmpty" class="sub">入り方か終わり方でフェードを選ぶと、長さや位置を調整できます。</p></div></details>
+</div>
+<div class="cutListen"><button id="trimPreview" class="button plain">仕上がりを聴く</button>
+<div id="clipScrub" class="clipPreview" hidden><div class="mixscrub"><label for="clipPos">仕上がりの再生位置</label><input id="clipPos" type="range" min="0" max="0" step="any"><div class="clipClock"><output id="clipNow" for="clipPos">0:00.0</output><span> / </span><span id="clipLength">0:00.0</span></div></div><button id="clipRestart" class="button plain compact" type="button">仕上がりを最初から聴く</button><button id="clipFadeEnd" class="button plain compact" hidden>フェードアウトの直前を聴く</button></div>
+</div></section>
+<section class="modePanel repeat" id="repeat" aria-label="繰り返す" hidden>
+<div id="chorusSeek" class="chorusSeek" hidden aria-label="繰り返す範囲を選ぶときの再生位置">
+<button id="sourceHome" class="button plain compact">曲の先頭へ</button>
+<button id="sourceBack" class="button plain compact">5秒戻る</button>
+<button id="chorusLead" class="button plain compact">範囲の始まりの少し前へ</button>
+</div>
+<p id="repeatHelp">サビでも間奏でも。繰り返したい部分の始まりと終わりをざっくり指定し、「この辺でつなぐ」で聴き比べます。</p>
+<div class="transport"><button id="markRepeat" class="button plain">繰り返す範囲を選ぶ</button><label id="countWrap" hidden>回数 <select id="count"><option value="2">２回</option><option value="3">３回</option></select></label><button id="draftListen" class="button plain" hidden>選んだ範囲を聴く</button><button id="applyExact" class="button plain" hidden>この範囲を反映</button><button id="smart" class="button coral" hidden>この辺でつなぐ</button><button id="wideToggle" class="button plain compact" type="button" aria-controls="wideBox" aria-expanded="false" hidden>もう少し広く探す</button><button id="cancelRepeat" class="button textbtn compact" hidden>範囲選びをやめる</button></div>
+<p id="repeatPending" class="sub" role="status" hidden>まだ完成版に入っていません。「この範囲を反映」か、試聴した候補を選んでください。</p><div id="candidates" hidden></div>
+<div id="wideBox" class="wideBox" hidden>
+ <p class="sub">戻る先・切る位置のどちらか一方だけ広げられます。</p>
+ <div class="transport wideWidths">
+  <label><span class="bandDot into"></span>戻る先の周り <select id="wideStart" aria-label="戻る先の周りの幅"><option value="1">前後１秒</option><option value="2">前後２秒</option><option value="3" selected>前後３秒</option><option value="4">前後４秒</option><option value="6">前後６秒</option><option value="10">前後10秒</option></select></label>
+  <label><span class="bandDot outof"></span>切る位置の周り <select id="wideEnd" aria-label="切る位置の周りの幅"><option value="1">前後１秒</option><option value="2">前後２秒</option><option value="3" selected>前後３秒</option><option value="4">前後４秒</option><option value="6">前後６秒</option><option value="10">前後10秒</option></select></label>
+  <button id="wideSearch" class="button coral compact" type="button">この幅で探す</button>
+ </div>
+ <p id="wideStatus" class="sub" role="status"></p>
+ <div id="wideResults"></div>
+</div><div id="repeatApplied" class="repeatApplied" hidden>
+<strong id="repeatStatus"></strong>
+<div class="repeatBlend"><label for="repeatBlend">クロスフェード（音を重ねる長さ）</label><div><input id="repeatBlend" type="number" min="0" max="3" step=".025" inputmode="decimal" aria-describedby="repeatBlendNote"> 秒</div><span id="repeatBlendNote" class="sub" role="status"></span></div>
+<div class="transport repeatControls"><button id="repeatPlay" class="button blue">▶ 繰り返しを入れた曲を再生</button><button id="repeatJump" class="button plain">つなぎ目の直前へ</button><button id="repeatDry" class="button plain" type="button" hidden>重ねずに聴く（0秒に変更）</button></div>
+<div class="mixscrub"><label for="repeatPos">再生位置</label><input id="repeatPos" type="range" min="0" max="0" step="any" aria-label="繰り返しを入れた曲の再生位置"><output id="repeatNow" for="repeatPos">0:00.0</output></div>
+<details id="repeatDetail" class="wideBox repeatDetail">
+ <summary>さらに細かく調整</summary>
+ <p class="sub">歌を重ねず、つなぎ目の伴奏だけをなじませたいときに。</p>
+ <div class="transport"><label>処理 <select id="detailMode">
+  <option value="off">しない</option><option value="side">左右に広がる音だけ</option><option value="backing">別に用意した伴奏を使う</option>
+ </select></label><label id="detailWidthWrap" hidden>なじませる長さ <select id="detailWidth"><option value="0.05">0.05秒</option><option value="0.1" selected>0.10秒</option><option value="0.2">0.20秒</option><option value="0.35">0.35秒</option><option value="0.5">0.50秒</option></select></label></div>
+ <p id="detailNote" class="sub" role="status"></p>
+ <div id="backingPickWrap" class="transport" hidden><button id="backingPick" class="button plain compact" type="button">伴奏ファイルを選ぶ</button><span id="backingName" class="sub"></span></div>
+ <div id="detailHearWrap" class="transport" hidden><button id="detailDryHear" class="button plain compact" type="button">調整なしを聴く</button><button id="detailWetHear" class="button coral compact" type="button">調整ありを聴く</button></div>
+</details>
+<div class="repeatFoot"><span id="repeatDuration" class="sub"></span><button id="removeRepeat" class="button textbtn compact">繰り返しを外す</button></div>
+</div></section>
+<section id="joinPanel" class="modePanel order" aria-label="曲をつなぐ" hidden><div class="joinHead"><p class="sub" id="joinHelp">曲を２つ以上入れると、つなぎ方を選べます。</p><div id="matchVolumeWrap" class="matchVolumeWrap" hidden><button id="matchVolume" class="button plain compact" type="button" aria-pressed="false" aria-describedby="matchVolumeHint">つなぐ曲の音量をそろえる</button><span id="matchVolumeHint" class="sub">それぞれの曲の普段の音量を近づけます。</span></div></div><div id="queue"></div></section>
+</div>
+<section id="finishedPlayer" class="deskOut" inert aria-label="完成版と書き出し">
+<div class="mixbottom"><button id="previewAll" class="button blue">▶ 完成版を聴く</button><div class="mixscrub"><label for="mixPos">再生位置</label><input id="mixPos" type="range" min="0" max="0" step="any"><div class="mixClock"><output id="mixNow" for="mixPos">0:00.0</output><strong id="total"></strong></div></div>
+<div class="deskActions"><details id="speedMenu" class="popover"><summary id="speedText">速さ</summary><div class="popCard"><label for="mixSpeed">完成版の速さ</label><select id="mixSpeed"><option value="0.9">90% ゆっくり</option><option value="0.95">95% 少しゆっくり</option><option value="1">100% 元の速さ</option><option value="1.05">105% 少し速く</option><option value="1.1">110% 速く</option></select><p class="sub">音程をなるべく保ち、完成版全体の速さを変えます。無音の長さも変わります。</p></div></details><button id="mp3" class="button blue">MP3で保存</button><button id="wav" class="button plain">WAVで保存</button>
+<details id="projectMenu" class="popover"><summary>作業の保存</summary><div class="popCard"><div class="transport"><button id="saveProject" class="button plain compact">作業を保存</button><button id="loadProject" class="button plain compact">保存した作業を開く</button></div><p class="sub">元の曲もこの端末のブラウザー内に保存します。</p></div></details></div></div>
+<p class="sub" id="progress" role="status"></p></section>
+</section>
+<dialog id="splitDialog" class="splitDialog" aria-labelledby="splitTitle">
+ <header><h2 id="splitTitle">歌声を分ける</h2><button id="splitClose" class="button textbtn compact" type="button">閉じる</button></header>
+ <p id="splitTrack" class="splitTrack"></p>
+ <p class="sub" id="splitInfo">原曲から「伴奏だけ」「歌声だけ」を作ります。音源は端末の外に送りません。初回は分離用のデータを約80MB読み込みます。</p>
+ <p class="sub" id="splitOffline" hidden>この機能はWeb版で使えます。オフライン版でも、それ以外の編集は今までどおり使えます。</p>
+ <div id="splitPreviewRange" class="splitPick">
+  <div class="splitPickHead"><label for="splitFrom">おためしの開始位置</label><output id="splitRange" for="splitFrom"></output></div>
+  <input id="splitFrom" type="range" min="0" max="0" step="any" aria-describedby="splitPickHelp">
+  <p class="sub" id="splitPickHelp">バーを歌い始めに合わせると、そこから12秒だけ試せます。</p>
+  <div class="transport">
+   <button id="splitHear" class="button plain compact" type="button">▶ 原曲でこの範囲を聴く</button>
+   <button id="splitTry" class="button blue compact" type="button">ここから12秒だけ分ける</button>
+  </div>
+ </div>
+ <div id="splitActions" class="transport">
+  <button id="splitAll" class="button plain compact" type="button">曲全体を分ける</button>
+  <button id="splitStop" class="button plain compact" type="button" hidden>中止</button>
+ </div>
+ <div id="splitProgress" hidden><p id="splitStatus" class="sub" role="status"></p><progress id="splitMeter" max="100" aria-label="音源分離の進み具合"></progress></div>
+ <div id="splitResults" hidden>
+  <p id="splitSpan" class="sub"></p>
+  <section><h3>伴奏だけ</h3><audio id="splitInstAudio" controls preload="metadata"></audio><a id="splitInstSave" class="button plain compact" download>伴奏をWAV保存</a></section>
+  <section><h3>歌声だけ</h3><audio id="splitVoiceAudio" controls preload="metadata"></audio><a id="splitVoiceSave" class="button plain compact" download>歌声をWAV保存</a></section>
+  <button id="splitUse" class="button blue compact" type="button" hidden>この伴奏を繰り返し調整に使う</button>
+  <p class="sub">曲によって歌や楽器の音が少し残ります。原曲や元の編集内容は変わりません。</p>
+ </div>
+ <details id="splitCredits" class="splitCredits">
+  <summary>使用技術・クレジット</summary>
+  <p>歌声と伴奏を分けるために使っている技術の一覧です。設定や操作は不要です。</p>
+  <ul>
+   <li>分離モデル：Kim_Vocal_2（KimberleyJensen）。協力・関連開発：Ultimate Vocal Remover（Anjok07、aufr33）、KUIELAB / Woosung Choi（MDX-Net）。</li>
+   <li>分離ライブラリ：web-audio-separation 0.3.1（incidentist、MIT、一部改変）。</li>
+   <li>実行ライブラリ：ONNX Runtime Web 1.29.0（Microsoft とコントリビューター、MIT）。</li>
+  </ul>
+ </details>
+</dialog>
+<input id="backingFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
+<input id="files" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
+<footer><span>OTODECK <b>01</b></span><span>耳で決める、曲編集。</span><a href="MP3-LICENSE.txt">MP3について</a><a id="offlineLink" href="../downloads/oto-deck-windows.exe" download="おとデッキ.exe">Windows版を保存（EXE） ↓</a></footer>
+</main></body></html>

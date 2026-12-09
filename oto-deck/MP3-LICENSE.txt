@@ -1,0 +1,21 @@
+Can I use LAME in my commercial program?  
+
+Yes, you can, under the restrictions of the LGPL.  The easiest
+way to do this is to:
+
+1. Link to LAME as separate jar (lame.min.js or lame.all.js)
+
+2. Fully acknowledge that you are using LAME, and give a link
+   to our web site, lame.sourceforge.net
+
+3. If you make modifications to LAME, you *must* release these
+   these modifications back to the LAME project, under the LGPL.
+
+おとデッキのMP3書き出しは @breezystack/lamejs 1.2.7（単独ライブラリ）を使っています。
+LAME: https://lame.sourceforge.io/
+Library project and source: https://github.com/breezystack/lamejs
+Unminified library is bundled as lame-source.js.
+
+License texts: LGPL-3-LAME.txt and GPL-3-LAME.txt.
+Package version and source: https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7
+The MP3 encoder remains in separate script files.

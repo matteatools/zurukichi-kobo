@@ -88,7 +88,7 @@ try {
   }
   $bundle=[IO.Compression.ZipFile]::OpenRead((Join-Path $SiteRoot 'downloads/zurukichi-kobo-offline.zip'))
   try {
-    Assert ($bundle.Entries.Count -eq 6) 'Bundle must contain only five EXEs and the readme'
+    Assert ($bundle.Entries.Count -eq $apps.Count+1) 'Bundle must contain only the catalog EXEs and the readme'
     foreach ($app in $apps) {
       $entry=$bundle.GetEntry('ズル吉工房/'+$app.Name+'.exe')
       Assert ($null -ne $entry) ('Bundle missing app: '+$app.Name)
@@ -96,7 +96,7 @@ try {
     }
     Assert ($null -ne $bundle.GetEntry('ズル吉工房/はじめに.txt')) 'Bundle readme missing'
   } finally { $bundle.Dispose() }
-  foreach ($page in @('index.html','timer-intro/index.html','pittari-print-intro/index.html')) {
+  foreach ($page in @('index.html','timer-intro/index.html','pittari-print-intro/index.html','oto-deck-intro/index.html','oto-deck/index.html')) {
     $html=[IO.File]::ReadAllText((Join-Path $SiteRoot $page))
     Assert ($html -notmatch 'アイコンを作る|アプリ一覧\.html') ('Obsolete setup instructions: '+$page)
     foreach ($link in [regex]::Matches($html,'href="([^"#]*downloads/[^"#]+)"')) {

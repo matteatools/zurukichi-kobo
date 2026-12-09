@@ -16,6 +16,11 @@ function Round-Path($x,$y,$w,$h,$r) {
   $p.CloseFigure(); return $p
 }
 foreach ($recipe in $recipes) {
+  if ($recipe.svgSource -and $recipe.icoSource) {
+    Copy-Item -LiteralPath (Join-Path $SiteRoot $recipe.svgSource) -Destination (Join-Path $out ($recipe.id+'.svg')) -Force
+    Copy-Item -LiteralPath (Join-Path $SiteRoot $recipe.icoSource) -Destination (Join-Path $out ($recipe.id+'.ico')) -Force
+    continue
+  }
   $shapes = ,@('rect',2,2,60,60,14,$recipe.color) + @($recipe.shapes)
   $svg = [Collections.Generic.List[string]]::new()
   $svg.Add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">')
@@ -93,4 +98,4 @@ foreach ($recipe in $recipes) {
   [IO.File]::WriteAllBytes((Join-Path $out ($recipe.id+'.ico')),$stream.ToArray())
   $writer.Dispose(); $stream.Dispose()
 }
-Write-Output 'Built 6 SVG/ICO icons (16-256px).'
+Write-Output "Prepared $($recipes.Count) SVG/ICO icons."
