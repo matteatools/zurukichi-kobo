@@ -163,18 +163,25 @@ footer a{color:#433368;text-underline-offset:3px}
  body.isEditing h1{font-size:25px}
  body.isEditing footer{margin:2px 1px;min-height:18px}
  body.isEditing .alert:not([hidden]){position:fixed;top:52px;right:16px;z-index:3;max-width:min(480px,90vw)}
- #editor.editingDesk{height:calc(100vh - 93px);height:calc(100dvh - 93px);grid-template-rows:auto minmax(156px,1fr) auto clamp(131px,23vh,192px) auto}
- .editingDesk .scope{flex:1;display:flex;flex-direction:column;min-height:36px}
- .editingDesk canvas{flex:1;min-height:0;height:0}
+ /* Keep the waveform readable without making the tool panel scroll inside the desk. */
+ #editor.editingDesk{grid-template-rows:auto auto auto auto auto}
+ :root{scroll-padding-bottom:80px}
+ .editingDesk .scope{display:flex;flex-direction:column;min-height:0}
+ .editingDesk #wave{flex:none;height:clamp(80px,15vh,136px)}
  .editingDesk .ruler{flex:none}
  .editingDesk .modeWell{position:relative}
- .editingDesk .modePanel{height:100%;overflow:auto;scrollbar-gutter:stable}
+ .editingDesk .modePanel{height:auto;overflow:visible}
+ .editingDesk #finish .popCard{position:static;width:auto;box-shadow:none}
  .editingDesk .button{min-height:33px}
  .editingDesk .sourceControls{min-height:39px}
  .editingDesk .workhead h2{font-size:17px}
  .editingDesk .popover .popCard{position:absolute;bottom:8px;right:8px;z-index:2;width:min(510px,57%);box-shadow:0 4px 12px #30213a25}
- .editingDesk .deskOut{position:relative}
+ .editingDesk .deskOut{position:relative;padding:7px 1px}
  .editingDesk #projectMenu .popCard{bottom:100%}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:700px){
+ .editingDesk .deskOut{position:sticky;bottom:0;z-index:2;background:#eddbbd}
+ #editor[data-empty="true"] .deskOut{position:relative}
 }
 @media (max-width:670px){
  .editingDesk .toolbar{flex-wrap:wrap}
