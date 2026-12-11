@@ -277,6 +277,7 @@ function update(){
   el('numberSetup').hidden=customOn||bingo;
   el('bingoMode').disabled=Boolean(job);
   el('bingoOptions').hidden=!bingo;bingoOption.disabled=Boolean(job);bingoOption.value=String(bingoMax);
+  el('rouletteReset').hidden=bingo||!history.length;el('rouletteReset').disabled=Boolean(job);
   el('bingoReset').hidden=!bingo||!bingoDraws.length;el('bingoReset').disabled=Boolean(job);
   el('useCustom').checked=customOn;el('useCustom').disabled=Boolean(job);
   el('sound').textContent=sound?'音：オン':'音：オフ';el('sound').setAttribute('aria-pressed',String(sound));
@@ -451,6 +452,10 @@ bingoOption.addEventListener('change',()=>{
   bingoRounds[bingoMax]=bingoDraws;
   bingoMax=max;bingoDraws=bingoRounds[max]??[];
   save();refreshMode();
+});
+el('rouletteReset').addEventListener('click',()=>{
+  if(bingo||job||!history.length||!window.confirm('これまでの抽選結果を消して、最初から回しますか？ 項目や出し方の設定は残ります。'))return;
+  resetWheel();spin.focus({preventScroll:true});
 });
 el('bingoReset').addEventListener('click',()=>{
   if(!bingo||job||!bingoDraws.length||!window.confirm('この範囲で出た数字を消して、ビンゴを最初から始めますか？'))return;
